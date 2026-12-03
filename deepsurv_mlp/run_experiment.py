@@ -19,12 +19,11 @@ import os
 
 import numpy as np
 import pandas as pd
-from sklearn.impute import SimpleImputer
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
 
 import metrics as M
 from deepsurv import DeepSurv
+from preprocessing import SPLIT_NAMES, fixed_patient_split, make_preprocessor
 from synthetic_data import TIERS, make_synthetic_adni
 
 HORIZONS = (12, 24, 36)
@@ -41,10 +40,8 @@ def split(df, event_col, seed, patient_col=None):
 
 def preprocess(tr, va, te, cols):
     """Fit CHI tren train (tranh ro ri), them cot danh dau thieu."""
-    imp = SimpleImputer(strategy="median", add_indicator=True).fit(tr[cols])
-    sc = StandardScaler().fit(imp.transform(tr[cols]))
-    f = lambda d: sc.transform(imp.transform(d[cols])).astype(np.float32)
-    return f(tr), f(va), f(te)
+    preprocessor = make_preprocessor().fit(tr[cols])
+    return tuple(preprocessor.transform(part[cols]).astype(np.float32) for part in (tr, va, te))
 
 
 def evaluate(model, Xtr, ttr, etr, Xte, tte, ete, name):
@@ -91,28 +88,49 @@ def main():
     ap.add_argument("--time-col", default="time")
     ap.add_argument("--event-col", default="event")
     ap.add_argument("--patient-col", default=None)
+    ap.add_argument("--split-csv", help="CSV phan tap co dinh (RID hoac --patient-col, va cot split)")
     ap.add_argument("--tier", default="A+B+C", choices=list(TIERS))
-    ap.add_argument("--seeds", type=int, default=3, help="so lan chia/huan luyen lai (bao cao mean +- sd)")
+    ap.add_argument("--seeds", type=int,
+                    help="so lan chay (mac dinh 3, hoac 1 voi --split-csv)")
     ap.add_argument("--search", type=int, default=0, help="so trial random search (0 = dung cau hinh mac dinh)")
     ap.add_argument("--n", type=int, default=800, help="so benh nhan gia lap")
     ap.add_argument("--out", default="results")
     args = ap.parse_args()
-    os.makedirs(args.out, exist_ok=True)
+    if args.split_csv:
+        if not args.csv:
+            ap.error("--split-csv requires --csv.")
+        args.patient_col = args.patient_col or "RID"
+    if args.seeds is None:
+        args.seeds = 1 if args.split_csv else 3
+    if args.seeds < 1:
+        ap.error("--seeds must be positive.")
 
     if args.csv:
-        df = pd.read_csv(args.csv)
+        df = pd.read_csv(args.csv, dtype={args.patient_col: "string"} if args.split_csv else None)
         df = df.rename(columns={args.time_col: "time", args.event_col: "event"})
     else:
         df = make_synthetic_adni(args.n, seed=0)
         print("[!] Dung DU LIEU GIA LAP - ket qua khong co y nghia lam sang.")
     cols = TIERS[args.tier]
-    df = df[df["time"] > 0].reset_index(drop=True)
+    fixed_parts = None
+    if args.split_csv:
+        if not (np.isfinite(df["time"]) & (df["time"] > 0)).all():
+            ap.error("Survival times must be positive and finite with --split-csv.")
+        fixed_parts = fixed_patient_split(df, args.split_csv, args.patient_col)
+        for name, part in zip(SPLIT_NAMES, fixed_parts):
+            events = part["event"]
+            if not events.isin([0, 1]).all() or not events.eq(1).any():
+                ap.error(f"{name} must have only labels 0 and 1, with at least one event.")
+            print(f"{name}: n={len(part)}, events={int(events.sum())}")
+    else:
+        df = df[df["time"] > 0].reset_index(drop=True)
     print(f"N={len(df)}, su kien={int(df.event.sum())} ({df.event.mean():.0%}), "
           f"so dac trung={len(cols)}, EPV ~ {df.event.sum() / len(cols):.1f}")
 
+    os.makedirs(args.out, exist_ok=True)
     rows = []
     for seed in range(args.seeds):
-        tr, va, te = split(df, "event", seed, args.patient_col)
+        tr, va, te = fixed_parts or split(df, "event", seed, args.patient_col)
         Xtr, Xva, Xte = preprocess(tr, va, te, cols)
         a = lambda d: (d["time"].values.astype(float), d["event"].values.astype(int))
         (ttr, etr), (tva, eva), (tte, ete) = a(tr), a(va), a(te)
@@ -139,8 +157,12 @@ def main():
     res.to_csv(os.path.join(args.out, "metrics_per_seed.csv"), index=False)
     num = [c for c in res.columns if c not in ("model", "seed")]
     summ = res.groupby("model")[num].agg(["mean", "std"]).round(3)
-    print("\n=== Ket qua tren tap TEST (mean, sd qua cac seed) ===")
-    print(summ.T.to_string())
+    if args.seeds == 1:
+        print("\n=== Ket qua tren tap TEST ===")
+        print(res.to_string(index=False))
+    else:
+        print("\n=== Ket qua tren tap TEST (mean, sd qua cac seed) ===")
+        print(summ.T.to_string())
     summ.to_csv(os.path.join(args.out, "metrics_summary.csv"))
     json.dump(vars(args), open(os.path.join(args.out, "args.json"), "w"), indent=2)
 
