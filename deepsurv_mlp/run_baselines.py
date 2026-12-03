@@ -13,8 +13,8 @@ from sklearn.metrics import average_precision_score, confusion_matrix, roc_auc_s
 from sklearn.model_selection import ParameterGrid
 from sklearn.pipeline import Pipeline
 
+from build_cohort import FEATURES
 from preprocessing import SPLIT_NAMES, fixed_patient_split, make_preprocessor
-from synthetic_data import TIERS
 
 
 def validation_threshold(y_val, probability):
@@ -68,7 +68,7 @@ def main():
     args = parser.parse_args()
 
     df = pd.read_csv(args.csv, dtype={"RID": "string"})
-    features = TIERS["A"]
+    features = list(FEATURES)
     missing = set(["RID", "event_24m", *features]) - set(df)
     if missing:
         parser.error(f"Missing cohort columns: {', '.join(sorted(missing))}")
