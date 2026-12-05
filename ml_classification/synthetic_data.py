@@ -1,12 +1,16 @@
 """
-synthetic_data.py - du lieu gia lap giong ADNI (MCI -> AD) de debug code.
+synthetic_data.py - du lieu GIA LAP giong ADNI (MCI -> AD) de debug code.
+KHONG phai du lieu that. Chi dung khi chay voi --data synthetic
 
-KHONG phai du lieu that. Muc dich: kiem tra pipeline chay dung truoc khi
-dung ADNI that (chay cuc bo).
-
-Mo hinh sinh: hazard Weibull, log-hazard = linear + phi tuyen tinh.
-Thoi gian duoc lam tron len lich kham (6/12/24/... thang) -> nhieu thoi gian trung nhau.
-Kiem duyet: theo doi toi da `max_follow` thang + roi bo ngau nhien.
+- make_synthetic_adni(n, seed): bang 1 dong / benh nhan gom cot AGE, SEX, EDU, APOE4, MMSE, ADAS13,
+  FAQ, HIPPO, VENTRICLES, ABETA, PTAU, cong voi time (thang) va event (1 = chuyen sang AD).
+  Mot so cot bi khuyet ngau nhien (CSF thieu nhieu nhat) de thu buoc xu ly du lieu thieu.
+- Mo hinh sinh: thoi gian chuyen doi theo Weibull, log-hazard = to hop tuyen tinh + tuong tac/nguong
+  phi tuyen. Thoi gian duoc lam tron len lich kham (6/12/18/24/36/48/60/72 thang) -> nhieu thoi gian trung.
+  Kiem duyet: roi bo ngau nhien (phan phoi mu) va theo doi toi da max_follow = 72 thang.
+- TIERS: 3 nhom dac trung  A (nhan khau hoc + diem nhan thuc: AGE, SEX, EDU, MMSE, ADAS13, FAQ),
+  A+B (them the tich MRI: HIPPO, VENTRICLES), A+B+C (them APOE4, ABETA, PTAU).
+  Ten cot la GIA DINH theo tri nho, can doi chieu voi file ADNI that
 """
 from __future__ import annotations
 

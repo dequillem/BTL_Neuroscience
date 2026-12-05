@@ -1,21 +1,16 @@
 """
-datasets.py - chon bo du lieu theo TEN thay vi go duong dan day du.
+datasets.py - chon bo du lieu theo TEN thay vi go duong dan day du (dung cho run_all.py va 3 script mo hinh).
 
-Cach dung:
-1. Bo file .csv vao thu muc du lieu. Mac dinh la  data/  canh code, hoac  ../data  (ngoai
-   thu muc du an). Dung thu muc khac bang  --data-dir "D:/adni"  hoac dat bien moi truong
-   DEEPSURV_DATA_DIR.
-2. Chay `python run_experiment.py`  -> hien menu danh sach de chon, hoac
-   `python run_experiment.py --data ten_file`   (khong can duoi .csv)
-   `python run_experiment.py --list`            (chi liet ke)
-3. (Tuy chon) neu ten cot trong file khac mac dinh, khai bao trong data/datasets.json:
-   {
-     "adni_baseline": {"time_col": "TIME_MONTHS", "event_col": "CONVERTED",
-                       "patient_col": "RID", "tier": "A"}
-   }
-   Co the liet ke truc tiep cac cot dac trung: "features": ["SEX", "EDU", "MMSE"]
-   (thay cho tier). Khoa la ten file khong co duoi .csv. Muc nao khong khai bao se dung mac dinh
-   (time / event / khong kiem tra patient / tier A+B+C).
+Thu muc du lieu duoc chon theo thu tu uu tien:
+     --data-dir "D:/adni"
+     > bien moi truong ADNI_DATA_DIR  (DEEPSURV_DATA_DIR la ten cu, van dung duoc)
+     > thu muc Data/ o goc du an, ngay ben ngoai ml_classification/ (khong phan biet hoa thuong; chi nhan neu co .csv)
+     > thu muc data/ nam canh code, ben trong ml_classification/ (chi nhan neu co .csv).
+MOI file .csv trong thu muc do deu hien trong menu, nhung chi file cohort (1 dong / benh nhan, co cot
+time va event) moi chay duoc; bang ADNI goc (nhieu dong / benh nhan) se bi bao thieu cot.
+
+Muc nao khong khai bao se dung mac dinh: time_col="time", event_col="event", khong kiem tra patient_col,
+tier "A+B+C", khong co "features".
 """
 from __future__ import annotations
 
@@ -24,21 +19,38 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ENV_VAR = "DEEPSURV_DATA_DIR"
+PROJECT = os.path.dirname(HERE)  # goc du an: thu muc chua ml_classification/ va Data/
+ENV_VARS = ("ADNI_DATA_DIR", "DEEPSURV_DATA_DIR")  # ten sau la ten cu, van dung duoc
 DEFAULTS = {"time_col": "time", "event_col": "event", "patient_col": None, "tier": "A+B+C", "features": None}
 SYNTHETIC = "synthetic"
 
 
+def _data_dirs(parent: str) -> list[str]:
+    """Cac thu muc con ten 'data' (khong phan biet hoa thuong: Data, data, DATA) trong `parent`."""
+    try:
+        names = sorted(os.listdir(parent))
+    except OSError:
+        return []
+    return [os.path.join(parent, n) for n in names
+            if n.lower() == "data" and os.path.isdir(os.path.join(parent, n))]
+
+
+def _has_csv(d: str) -> bool:
+    return any(f.lower().endswith(".csv") for f in os.listdir(d))
+
+
 def resolve_dir(data_dir: str | None = None) -> str:
-    """Thu tu uu tien: --data-dir > bien moi truong DEEPSURV_DATA_DIR > ./data (neu co csv) > ../data (neu co csv)."""
-    for cand in (data_dir, os.environ.get(ENV_VAR)):
-        if cand:
-            return os.path.abspath(os.path.expanduser(cand))
-    cands = (os.path.join(HERE, "data"), os.path.join(os.path.dirname(HERE), "data"))
-    for cand in cands:  # uu tien thu muc thuc su co file .csv
-        if os.path.isdir(cand) and any(f.lower().endswith(".csv") for f in os.listdir(cand)):
+    """Thu tu uu tien: --data-dir > bien moi truong > Data/ o goc du an > data/ canh code (2 thu muc sau chi nhan neu co csv)."""
+    if data_dir:
+        return os.path.abspath(os.path.expanduser(data_dir))
+    for var in ENV_VARS:
+        if os.environ.get(var):
+            return os.path.abspath(os.path.expanduser(os.environ[var]))
+    cands = _data_dirs(PROJECT) + _data_dirs(HERE)
+    for cand in cands:
+        if _has_csv(cand):
             return cand
-    return cands[0]
+    return cands[0] if cands else os.path.join(PROJECT, "Data")
 
 
 def discover(data_dir: str | None = None) -> dict:

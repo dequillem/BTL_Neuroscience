@@ -1,8 +1,11 @@
 """
-random_forest.py - Random Forest du doan "chuyen sang AD trong H thang".
+random_forest.py - Random Forest (sklearn) du doan "chuyen sang AD trong H thang".
 
-Chay:  python random_forest.py
-       python random_forest.py --data synthetic --horizon 12 24 36
+Tap hop cay quyet dinh, bat duoc quan he phi tuyen va tuong tac giua cac dac trung. Cac tham so chinh:
+--n-estimators (so cay), --max-depth, va --min-samples-leaf (so benh nhan toi thieu o moi nut la cua cay;
+lon hon = cay don gian hon, bot overfit khi it benh nhan). class_weight="balanced_subsample" bu cho nhan 1
+it hon nhan 0.
+Dac trung van duoc chuan hoa chung voi cac mo hinh khac (khong anh huong den ket qua cua rung cay).
 """
 import argparse
 

@@ -1,10 +1,6 @@
 """
-run_all.py - chay ca 3 mo hinh phan loai tren cung du lieu/cung cach chia, xuat bang so sanh.
-
-Chay:  python run_all.py                               # menu chon du lieu, H = 24 thang
-       python run_all.py --data synthetic              # du lieu gia lap
-       python run_all.py --data clinical_final --horizon 12 24 36
-Ket qua: results/classification_results.xlsx + results/figures/ (ROC, confusion matrix)
+run_all.py - chay ca 3 mo hinh phan loai (Logistic Regression, Random Forest, MLP) tren cung du lieu,
+cung moc H va cung cach chia, xuat bang so sanh.
 """
 import argparse
 

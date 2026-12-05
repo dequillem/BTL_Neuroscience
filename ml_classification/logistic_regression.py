@@ -1,8 +1,9 @@
 """
-logistic_regression.py - Logistic Regression du doan "chuyen sang AD trong H thang".
+logistic_regression.py - Logistic Regression (sklearn) du doan "chuyen sang AD trong H thang".
 
-Chay:  python logistic_regression.py                      # menu chon du lieu, H = 24
-       python logistic_regression.py --data synthetic --horizon 12 24 36
+Mo hinh tuyen tinh tren dac trung da chuan hoa, regularization L2 (--C: nho = phat manh hon),
+class_weight="balanced" bu cho nhan 1 it hon nhan 0. Dung lam baseline don gian, de dien giai he so.
+LogisticModel co fit(X, y, Xv, yv) / predict_proba(X) giong cac mo hinh khac (Xv, yv khong dung o day).
 """
 import argparse
 

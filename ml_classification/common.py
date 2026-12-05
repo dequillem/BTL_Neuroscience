@@ -1,7 +1,8 @@
 """
-common.py - phan dung chung cho 3 mo hinh phan loai (Logistic Regression, Random Forest, MLP).
+common.py - phan dung chung cho 3 mo hinh phan loai
 
-Bai toan: du doan "benh nhan MCI co chuyen sang Alzheimer trong vong H thang hay khong" (H = 12/24/36).
+Bai toan: du doan "benh nhan MCI co chuyen sang Alzheimer trong vong H thang hay khong".
+H mac dinh 24, doi bang --horizon (vi du --horizon 12 24 36).
 
 Gan nhan tu cot time (thang) va event (1 = chuyen sang AD, 0 = censored):
     nhan 1 : event = 1 va time <= H
@@ -9,9 +10,8 @@ Gan nhan tu cot time (thang) va event (1 = chuyen sang AD, 0 = censored):
     LOAI   : event = 0 va time < H  (het theo doi truoc moc H -> khong biet ket cuc;
              gan nhan 0 se sai nen loai khoi tap train/val/test)
 
-Chia du lieu (60/20/20, theo benh nhan) lam TRUOC khi loai, theo dung cach chia cua phan DeepSurv
-(phan tang theo event, cung seed) -> cung benh nhan nam o cung tap, so sanh cong bang.
-Neu file co cot "split" (train/val/test) thi dung luon cot do.
+Chia du lieu: 60/20/20 theo benh nhan, phan tang theo event, random_state = seed; chia TRUOC khi loai
+nguoi censored.
 """
 from __future__ import annotations
 

@@ -1,12 +1,12 @@
 """
 mlp_model.py - MLP (PyTorch) du doan "chuyen sang AD trong H thang" (phan loai nhi phan).
 
-Mang:  x -> [Linear -> ReLU -> Dropout] x (so lop an) -> Linear(1) -> sigmoid -> xac suat
-Loss : binary cross-entropy co trong so lop (pos_weight = so nhan 0 / so nhan 1)
-Train: Adam + weight decay, early stopping theo loss tren tap validation.
-
-Chay:  python mlp_model.py
-       python mlp_model.py --data synthetic --horizon 12 24 36 --hidden 64 32
+Mang:  x -> [Linear -> ReLU -> Dropout] x (so lop an) -> Linear(1) -> sigmoid -> xac suat chuyen doi
+Moi so trong --hidden la 1 lop an (mac dinh 32 16 = 2 lop an); de trong = khong lop an (tuong duong hoi quy logistic).
+Loss : binary cross-entropy co trong so lop (pos_weight = so nhan 0 / so nhan 1).
+Train: Adam + weight decay, mini-batch 64, early stopping theo loss tren tap validation, lay trong so tot nhat.
+Khac voi DeepSurv (phan survival): day la bai toan NHAN NHI PHAN theo moc H, khong dung time/event truc tiep
+va khong co loss Cox.
 """
 import argparse
 import copy
