@@ -27,3 +27,10 @@ python3 deepsurv_mlp/run_baselines.py
 ```
 
 Cả hai mô hình điền trung vị và thêm cột chỉ báo thiếu dựa trên train. Logistic Regression chuẩn hóa đầu vào. Chương trình chọn `C` của Logistic Regression và `min_samples_leaf` của Random Forest (300 cây) theo Average Precision trên validation. Ngưỡng phân loại tối đa hóa sensitivity + specificity − 1 trên validation. Tệp `results/baselines/classification_24m/metrics.csv` lưu cấu hình, ngưỡng, ROC-AUC, Average Precision, sensitivity, specificity và bốn ô của ma trận nhầm lẫn trên test.
+
+Lệnh chạy DeepSurv
+python deepsurv_mlp/run_experiment.py --data adni_baseline --data-dir results/cohort --seeds 5
+
+Lệnh chạy Classification
+python ml_classification/run_tuned.py --data adni_baseline --data-dir results/cohort --tier A --patient-col RID --horizon 12 24 36
+(Các mốc 12/24/36 tháng có thể chọn cái nào cũng được, có thể chọn nhiều cái)
