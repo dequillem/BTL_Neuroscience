@@ -212,7 +212,9 @@ Chọn horizon trong vùng follow-up có đủ dữ liệu và censoring support
 - Đường dẫn manifest dự kiến: `data/splits/survival_split_manifest.csv`.
 - Dùng đúng assignment đó cho Cox, DeepSurv và các thí nghiệm MRI; subset MRI giữ assignment gốc của từng RID, không chia lại theo modality.
 
-Manifest chưa được tạo; split này chưa được triển khai hoặc phê duyệt. `preprocessing.py` hiện hỗ trợ nhận fixed manifest, còn `ml_classification/common.py` có split classifier riêng khi không có cột split; đó không phải bằng chứng split Survival Analysis đã tồn tại.
+**OBSERVED — split của nhánh phân loại:** [`ml_classification/README.md:61`](../ml_classification/README.md#L61) ghi 60/20/20 theo `event` với `random_state=seed`; [`common.py:88–93`](../ml_classification/common.py#L88-L93) triển khai train 60%, rồi chia phần còn lại thành validation/test 20%/20%. README nói cách này ban đầu trùng với `run_experiment.py`, nhưng file đó không có trong repository hiện tại.
+
+Tỷ lệ survival 70/15/15 ở trên là **đề xuất riêng** và không trùng tỷ lệ classifier 60/20/20. Manifest survival chưa được tạo; split survival chưa triển khai hoặc phê duyệt. `preprocessing.py` hỗ trợ nhận fixed manifest, nhưng điều đó không chứng minh đã có manifest chung. **PROPOSED / PENDING:** nếu cần so sánh trực tiếp survival với classifier, nhóm cần quyết định dùng một manifest chung (và chọn một tỷ lệ) hay giữ split riêng cho classifier; không tự suy ra 60/20/20 là tỷ lệ Survival Analysis.
 
 ## 13. Validation và unit tests bắt buộc
 
@@ -242,7 +244,7 @@ Các test hiện có trong [`tests/test_build_cohort.py`](../tests/test_build_co
 1. Xin phê duyệt endpoint A làm primary; xác nhận phạm vi sensitivity endpoint B và sensitivity `DXCONFID=1`.
 2. Phê duyệt quy tắc uncertain/conflict, `DXODES=14` và competing-event mapping.
 3. Tạo survival dataset có `baseline_date`, `end_date`, `duration_months`, `event_type`, feature baseline và lý do loại.
-4. Sau khi endpoint A và event typing được duyệt, tạo manifest 70/15/15, seed 42 tại đường dẫn đề xuất; chưa tạo trước khi phê duyệt.
+4. Sau khi endpoint A, event typing, tỷ lệ split và quyết định dùng chung/tách riêng với classifier được duyệt, tạo manifest theo cấu hình đã chọn; chưa tạo trước khi phê duyệt.
 5. Validate cohort và unit tests theo Mục 13.
 6. Kaplan–Meier mô tả; Aalen–Johansen cumulative incidence.
 7. Cox PH baseline và diagnostics.
@@ -259,6 +261,7 @@ Các test hiện có trong [`tests/test_build_cohort.py`](../tests/test_build_co
 - **PROPOSED:** tiếp tục sau uncertain/conflict; censor ở last reliable non-event assessment nếu chưa giải quyết đến cuối.
 - **PROPOSED:** `DXDDUE=2` + `DXODES=14` là competing event subtype unspecified; etiology không rõ là unresolved.
 - **PROPOSED:** split 70/15/15, stratify theo primary `event_type`, seed 42, manifest `data/splits/survival_split_manifest.csv`, cùng assignment cho Cox/DeepSurv/MRI.
+- **PROPOSED / PENDING:** có dùng chung assignment survival với baseline phân loại đang ghi 60/20/20 hay không; nếu dùng chung, cần phê duyệt tỷ lệ áp dụng.
 - **PENDING:** phê duyệt của toàn nhóm đối với các đề xuất trên; manifest chưa được tạo.
 - **PENDING:** khả năng khôi phục hai trường hợp visit code sau baseline nhưng thiếu ngày/chẩn đoán.
 - **CONFIRMED:** chưa có quyết định nào được xác nhận trong repository hoặc nội dung audit hiện có.

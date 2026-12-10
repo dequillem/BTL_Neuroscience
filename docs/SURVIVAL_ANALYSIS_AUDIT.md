@@ -166,7 +166,8 @@ Kết quả hiện tại: 403 AD, 19 Other dementia và 732 censor thông thư�
 
 ### `ml_classification/` và tests
 
-- [`common.py:97–108`](../ml_classification/common.py#L97-L108) chuyển `time/event` thành nhãn tại horizon H và fit imputation/scaling trên train. Đây là phân loại nhị phân; censor trước H bị loại chứ không được đưa vào loss survival.
+- [`common.py:88–108`](../ml_classification/common.py#L88-L108) chia dữ liệu classifier mặc định theo tỷ lệ 60/20/20, stratify theo `event`, rồi chuyển `time/event` thành nhãn tại horizon H và fit imputation/scaling trên train. Đây là phân loại nhị phân; censor trước H bị loại chứ không được đưa vào loss survival. [`ml_classification/README.md:61`](../ml_classification/README.md#L61) cũng ghi tỷ lệ 60/20/20.
+- README phân loại nói cách chia ban đầu trùng với `run_experiment.py`, nhưng không có `run_experiment.py` trong repository hiện tại. Điều đó không xác nhận rằng split survival hiện dùng 60/20/20 hay đang dùng chung manifest với classifier.
 - [`mlp_model.py:8–9`](../ml_classification/mlp_model.py#L8-L9) nêu rõ MLP là binary classifier và không dùng Cox loss. Logistic Regression, Random Forest và MLP ở đây không phải survival models.
 - [`test_build_cohort.py:81–101`](../tests/test_build_cohort.py#L81-L101) kiểm tra first AD, censor Other/unknown, nhãn 24 tháng và feature baseline bằng dữ liệu giả lập. [`test_baselines.py`](../tests/test_baselines.py) kiểm tra split và preprocessing.
 - Test hiện có không xác nhận mọi chuỗi ADNI thực, không kiểm thử event type competing-risk ở output, không kiểm thử định nghĩa protocol cuối cùng. Test không được chạy trong kiểm toán này.
@@ -177,4 +178,4 @@ Kết quả hiện tại: 403 AD, 19 Other dementia và 732 censor thông thư�
 
 **Chưa có trong repository:** Kaplan–Meier, Aalen–Johansen, Cox PH, DeepSurv/Cox neural loss, kiểm tra proportional hazards và đánh giá survival có censoring. Tên thư mục `deepsurv_mlp/` không đồng nghĩa các mô hình này đã được triển khai.
 
-**Còn cần quyết định:** phê duyệt endpoint A mà Member 4 đã chọn; quy tắc `DXCONFID=1` và sensitivity analysis; cách tiếp tục theo dõi sau uncertain/conflict; quy tắc etiology/subtype cho competing event; và patient split 70/15/15. Các nội dung này là **PROPOSED**, không phải phát hiện thực nghiệm hoặc quyết định đã được toàn nhóm phê duyệt; chi tiết nằm trong [`SURVIVAL_ANALYSIS_PROTOCOL.md`](./SURVIVAL_ANALYSIS_PROTOCOL.md).
+**Còn cần quyết định:** phê duyệt endpoint A mà Member 4 đã chọn; quy tắc `DXCONFID=1` và sensitivity analysis; cách tiếp tục theo dõi sau uncertain/conflict; quy tắc etiology/subtype cho competing event; patient split survival 70/15/15; và có thống nhất split này với classifier 60/20/20 hay không. Các nội dung này là **PROPOSED**, không phải phát hiện thực nghiệm hoặc quyết định đã được toàn nhóm phê duyệt; chi tiết nằm trong [`SURVIVAL_ANALYSIS_PROTOCOL.md`](./SURVIVAL_ANALYSIS_PROTOCOL.md).
