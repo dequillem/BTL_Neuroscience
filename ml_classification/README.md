@@ -20,7 +20,7 @@ python ml_classification/mlp_model.py --data clinical_final --hidden 64 32 --dro
 ```
 Tham số chung của mọi script: `--data`, `--data-dir`, `--list`, `--horizon`, `--tier`, `--seeds`, `--threshold`, `--out` (xem `python ml_classification/run_all.py -h`).
 
-**Kết quả** nằm trong `ml_classification/results/` (đổi bằng `--out`):
+**Kết quả sau khi chạy** được tạo trong `ml_classification/results/` (đổi bằng `--out`); thư mục output này chưa có sẵn:
 - `<tên>_results.xlsx` (sheet `summary`, `summary_numeric`, `per_seed`) và `<tên>_per_seed_H*.csv`
 - `figures/<tên>_roc_H*.png`, `figures/<tên>_confusion_H*.png`
 
@@ -31,7 +31,7 @@ File cohort `.csv` đặt trong **`data/processed/clinical/`**, **1 dòng / bệ
 
 Thư mục dữ liệu được chọn theo thứ tự: `--data-dir` > biến môi trường `ADNI_DATA_DIR` (tên cũ `DEEPSURV_DATA_DIR` vẫn dùng được) > `data/processed/clinical/` > các thư mục `data/` tương thích cũ. Menu liệt kê **mọi** file `.csv` ở cấp đầu thư mục được chọn, nhưng chỉ file cohort (có `time`, `event`) mới chạy được.
 
-Khai báo tên cột trong **`data/processed/clinical/datasets.json`** (khóa = tên file không có `.csv`):
+Nếu cần khai báo tên cột khác mặc định, tạo `datasets.json` trong thư mục chứa cohort CSV (mặc định là `data/processed/clinical/`; file cấu hình này hiện chưa có):
 ```json
 {"clinical_final": {"time_col": "time", "event_col": "event", "patient_col": "RID",
                     "features": ["AGE", "SEX", "EDU", "MMSE", "ADAS13", "FAQ"]}}
@@ -48,7 +48,7 @@ So sánh **clinical-only vs multimodal**: chạy hai lần với hai file (`clin
 | E1, E2, E3 (lâm sàng: LR, RF, MLP) | `python ml_classification/run_all.py --data clinical_final` |
 | E4 (lâm sàng + MRI: MLP) | `python ml_classification/mlp_model.py --data multimodal_final --out ml_classification/results/multimodal` |
 
-E5–E7 (Cox PH, DeepSurv) là phần survival của TV4.
+E5–E7 là phần survival; hướng nghiên cứu hiện tại của phần đó là CNN + DeepSurv. Tài liệu này chỉ mô tả nhánh phân loại, không triển khai CNN + DeepSurv. MLP tại đây dùng nhãn nhị phân và BCE, không phải survival model.
 
 ## Gán nhãn theo mốc H (quan trọng, nên viết vào báo cáo)
 - nhãn **1**: chuyển sang AD và `time ≤ H`

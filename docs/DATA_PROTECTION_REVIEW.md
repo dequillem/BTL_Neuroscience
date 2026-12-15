@@ -2,13 +2,26 @@
 
 ## Scope and method
 
-This is a non-destructive review of the repository's current Git index, `HEAD`, working tree, `.gitignore`, and the survival-analysis document paths. No data, source files, Git history, remotes, or pre-existing documents were modified during the audit; this review report is the only file created. Participant-level values are intentionally omitted.
+This document records a non-destructive review of the repository's Git index, `HEAD`, working tree, `.gitignore`, and survival-analysis document paths. The original findings and post-migration addendum are historical snapshots; the current-state recheck is listed separately below. No participant-level values are included.
 
-The Git state below is the state observed during this review; it may change if another process updates the working tree or index.
+The Git state in each section is specific to the date of that observation and may change if another process updates the working tree or index.
 
-## Part A — Git data protection
+## Current-state recheck — 2026-12-16
 
-### Tracked paths and status
+The original review and its post-migration addendum below are historical snapshots, not the current Git state. A read-only recheck found:
+
+- `git ls-files -- data` reports 334 tracked paths: 7 under `data/raw/`, 16 under `data/reference/`, 10 under `data/manifests/`, 300 under `data/processed/`, and `data/README.md`.
+- The tracked assets include 7 clinical CSVs, 150 NIfTI volumes and 150 JSON sidecars; no DICOM files are tracked.
+- The repository-root `.gitignore` currently ignores `results/`, `__pycache__/` and `/data/raw/mri/*`, while allowing `data/README.md`. `data/.gitignore` does not exist.
+- `git check-ignore` did not match a representative clinical CSV, selected manifest or NIfTI path. Therefore participant-linked files are currently tracked/not ignored, contrary to the intended local-only policy.
+
+The old root-level clinical CSV paths listed in Part A are historical and absent; the current clinical CSVs are under `data/raw/clinical/`.
+
+No Git index, data file or ignore rule was changed during this recheck. The current tracking state needs an authorized data-protection decision; do not treat the historical zero-tracked-path result below as current.
+
+## Part A — Git data protection (historical snapshot)
+
+### Tracked paths and status at the time of the original review
 
 Exactly seven paths under `data/` are tracked. Each is present in `HEAD`, present in the current index, and present in the working tree. None has a staged or unstaged content change.
 
@@ -26,7 +39,7 @@ These are not merely files ignored or present locally: they are committed in `HE
 
 The broader local data inventory also identifies participant-linked MRI metadata/QC, candidate and selected manifests, and pilot DICOM/NIfTI imaging. Their local presence and classification are described in [`data/README.md`](../data/README.md). Those files are not among the seven tracked paths found in the current index; their being untracked does not make them public or approved for sharing.
 
-### `.gitignore` findings and proposed protection
+### `.gitignore` findings and proposed protection at the time of the original review
 
 The current [`.gitignore`](../.gitignore) contains only:
 
@@ -63,7 +76,7 @@ Review this rule against any intentionally versioned, permission-cleared data be
 
 ## Part B — Archive integrity
 
-### Observed path state
+### Observed path state at time of the audit
 
 | Document | Working tree | Index | `HEAD` | Observed state |
 |---|---|---|---|---|
@@ -73,26 +86,26 @@ Review this rule against any intentionally versioned, permission-cleared data be
 | `docs/archive/SURVIVAL_ANALYSIS_PROTOCOL.md` | Absent | Present | Absent | Staged rename destination, then deleted from the working tree. |
 | `docs/SURVIVAL_ANALYSIS_DESIGN.md` | Present | Absent | Absent | Untracked canonical document. |
 
-The two index archive blobs are byte-for-byte identical to their corresponding `HEAD` documents at the old paths. Git reports both moves as staged 100% renames. The working tree then has deletions at both new archive paths. Thus the canonical document's archive links point to paths that exist in the index but are absent from the working tree. The `README.md` also has an unstaged modification linking to the untracked canonical document; that link is not part of `HEAD` and will not be available in a commit unless the canonical document is included.
+The two index archive blobs are byte-for-byte identical to their corresponding `HEAD` documents at the old paths. Git reported both moves as staged 100% renames, while the working tree had deletions at both new archive paths. The `README.md` also had an unstaged modification linking to the then-untracked canonical document. These are observations from that audit snapshot, not a claim about the current Git state.
 
 The staged archive copies still contain relative Markdown links written for the old `docs/` location (39 `../` links in the audit and 15 in the protocol). Since the files are now under `docs/archive/`, check each relative target and adjust links as needed before treating the archive move as complete. The counts identify links to review; they do not assert that every target is broken.
 
-### Why the canonical links do not resolve locally
+### Historical canonical-link finding and current status
 
-The canonical document links to `docs/archive/SURVIVAL_ANALYSIS_AUDIT.md` and `docs/archive/SURVIVAL_ANALYSIS_PROTOCOL.md` relative to its own location. Those target files are staged in the index, but absent from the current working tree. This mismatch is consistent with the observed staged rename followed by unstaged deletion. The repository state alone does not establish whether the deletion was intentional, so its intent remains **unconfirmed**.
+At the time of the audit, the canonical document linked to `docs/archive/SURVIVAL_ANALYSIS_AUDIT.md` and `docs/archive/SURVIVAL_ANALYSIS_PROTOCOL.md`, which were absent from the working tree. On 2026-12-16, the canonical document was updated to link to the available MRI manifest review and migration report instead. This resolves those broken working-tree links; it does not restore the missing archive files or establish whether their removal was intentional. The archive-retention decision remains **unconfirmed**.
 
-### Smallest safe resolution
+### Remaining archive decision
 
-Do not restore, delete, rename, or stage documents until the owner confirms the intended archive state.
+Do not restore, delete, rename, or stage archive documents until the owner confirms the intended archive state.
 
-- **If archiving was intended:** the archive versions can be restored from the existing index into their currently absent working-tree paths without overwriting files. Then validate/fix their relative links and keep the canonical document, archive files, and README link changes together as a coherent documentation change.
-- **If deletion was intentional:** do not restore the archive files. Update the canonical document so it does not point to unavailable paths, and ensure the README does not point to a canonical document that is omitted from the resulting commit.
+- **If archiving was intended:** the archive versions can be restored from the existing index into their absent working-tree paths without overwriting files. Then validate/fix their relative links before linking to them again.
+- **If deletion was intentional:** do not restore the archive files; the canonical document no longer points to those unavailable paths.
 
-After the decision, verify all referenced paths from the working tree and the intended commit/index, review `git status --short` and `git diff --cached --find-renames`, and confirm no unrelated changes were staged. No archive or canonical document was altered by this review.
+After the archive decision, verify all referenced paths from the working tree and the intended commit/index, review `git status --short` and `git diff --cached --find-renames`, and confirm no unrelated changes were staged. The original data-protection review did not alter archive files. The 2026-12-16 documentation update changed the canonical design document's links and related status wording only; it did not restore or modify archive contents.
 
 ## Post-migration addendum
 
-The findings above are the original pre-migration snapshot. The following state was verified after the directory reorganization:
+The findings above and the following addendum record the original audit and immediate post-migration snapshots. Both are superseded by the current-state recheck at the top of this document.
 
 | Check | Observed result |
 |---|---|

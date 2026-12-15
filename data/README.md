@@ -4,6 +4,8 @@
 
 This directory contains ADNI clinical exports, MRI metadata, participant-level manifests, raw imaging and converted volumes. Local availability does not imply permission to redistribute. Treat all participant-linked content as restricted and keep it out of public Git.
 
+The current research direction is a baseline 3D CNN encoder + DeepSurv model. MedicalNet 3D ResNet-18 is an encoder candidate, not a confirmed implementation; no MedicalNet checkpoint, CNN image pipeline or persisted 150-person MRI/clinical cohort output is present.
+
 The current data layout was reorganized by domain and lifecycle. The migration preserved source filenames and file contents, except that a new versioned conversion-manifest copy was created with corrected output paths. The original conversion manifest and all selection/source manifests remain unchanged.
 
 ## Current inventory
@@ -70,16 +72,19 @@ Batch boundaries and the original DICOM folder hierarchy are preserved beneath t
 
 | Flow | Current implementation and status |
 |---|---|
-| `raw/clinical/` -> survival cohort | `deepsurv_mlp/build_cohort.py` reads the DXSUM, PTDEMOG, MMSE, ADAS and FAQ snapshots. Its default input directory is `data/raw/clinical/`; generated cohort outputs remain under ignored `results/cohort/`. |
+| `raw/clinical/` -> survival cohort | `deepsurv_mlp/build_cohort.py` reads the DXSUM, PTDEMOG, MMSE, ADAS and FAQ snapshots. It ran locally on snapshot `29Nov2026` on 2026-12-16 and created `results/cohort/adni_baseline.csv` (1,154 rows), `adni_24m.csv` (900 rows) and `cohort_summary.json` (`validation.status=PASS`). These outputs are under ignored `results/`; they are the full clinical cohort, not a joined 150-MRI cohort. |
 | `processed/clinical/` -> classifier discovery | `ml_classification/datasets.py` prefers this directory over raw exports. No model-ready clinical CSV is currently present. |
 | MRI metadata/QC and clinical cohort -> baseline manifests | The candidate, selected and download manifests are retained as separate artifacts. No source generator for the original selection manifests is versioned; do not treat them as reproducible outputs of the current code. |
 | Extracted DICOM -> NIfTI and JSON | The 150 selected series were converted with `dcm2niix v1.0.20261029`; all 150 volumes and sidecars passed the recorded technical validation, including all 8 enhanced multi-frame volumes. Three non-fatal Patient Position warnings remain recorded. |
-| NIfTI -> MRI features | Not implemented. No feature extraction or model-ready multimodal table is present. |
+| Baseline clinical cohort -> MRI linkage | A prior audit matched the 150 MRI participants to clinical baseline, duration and event in memory; no joined participant-level output was persisted. The full clinical export is now available under `results/cohort/`, but the 150-MRI joined output remains uncreated. |
+| NIfTI -> CNN encoder -> DeepSurv | Not implemented. No image loader/tensor preprocessing, CNN encoder/checkpoint, CNN–DeepSurv integration or trained model is present. MRI numerical ROI features are not a prerequisite for this primary image-encoder direction. |
 
 The selected baseline manifest v2 remains unchanged; its recorded SHA-256 is `ac3522d00b64f2f75f93a3e36421b72cb32d222af8288149068653bfcee1d2b0`. The original conversion manifest is preserved. Its versioned v2 copy adds a schema-version field and updates only the NIfTI/JSON paths to the migrated location.
 
 ## Git and access policy
 
-`.gitignore` excludes `data/raw/`, `data/reference/`, `data/manifests/`, `data/interim/` and `data/processed/`, while allowing this README. The seven clinical CSVs that were previously tracked have been removed from the current Git index without deleting their local copies; they remain in `HEAD` history. This does not erase historical exposure or establish whether any commit was shared. Obtain ADNI and institutional approval before redistributing any data or changing history.
+The policy is to keep participant-linked ADNI data out of public Git, but the current repository state does **not** satisfy that policy. A read-only check on 2026-12-16 found 334 tracked paths under `data/`: 7 raw clinical CSVs, 16 reference files, 10 manifests, 300 processed MRI assets (150 NIfTI volumes and 150 JSON sidecars), and this README. No DICOM files were tracked.
+
+The repository-root `.gitignore` currently ignores `results/`, `__pycache__/` and `/data/raw/mri/*`, with an exception for `data/README.md`; there is no `data/.gitignore`. The clinical CSVs, references, manifests and processed NIfTI/JSON assets are not ignored, and representative `git check-ignore` checks did not match them. Ignoring a path would not remove already tracked files. No Git index, data file or ignore rule was changed during this documentation/path audit. Obtain data-owner approval and resolve tracking/history exposure through an authorized process before claiming ADNI data are local-only.
 
 See [`docs/DATA_PROTECTION_REVIEW.md`](../docs/DATA_PROTECTION_REVIEW.md) for the tracking and permission review, and [`docs/DATA_MIGRATION_REPORT.md`](../docs/DATA_MIGRATION_REPORT.md) for the migration map and integrity checks.

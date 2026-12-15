@@ -1,6 +1,6 @@
 # Thiết kế phân tích sống còn ADNI MCI → Alzheimer
 
-> **Tài liệu canonical:** đây là nguồn chính về thiết kế Survival Analysis và trạng thái triển khai hiện tại của repository. Các cuộc kiểm toán và đề xuất phương pháp cũ được lưu trong [`archive/SURVIVAL_ANALYSIS_AUDIT.md`](archive/SURVIVAL_ANALYSIS_AUDIT.md) và [`archive/SURVIVAL_ANALYSIS_PROTOCOL.md`](archive/SURVIVAL_ANALYSIS_PROTOCOL.md). Khi tài liệu lịch sử khác với mã hiện hành, ưu tiên mã và test.
+> **Tài liệu canonical:** đây là nguồn chính về thiết kế Survival Analysis và trạng thái triển khai hiện tại của repository. Kết quả audit dữ liệu MRI được tổng hợp trong [`MRI_BASELINE_MANIFEST_REVIEW.md`](MRI_BASELINE_MANIFEST_REVIEW.md), còn migration được ghi trong [`DATA_MIGRATION_REPORT.md`](DATA_MIGRATION_REPORT.md). Khi tài liệu lịch sử khác với mã hiện hành, ưu tiên mã và test.
 
 ## Quy ước trạng thái và bằng chứng
 
@@ -8,6 +8,7 @@
 - `TESTED`: được bao phủ bởi test hiện có hoặc một xác minh đã chạy; khi chỉ có test mà chưa chạy trong lượt cập nhật này, sẽ ghi rõ.
 - `DATA_AVAILABLE`: dữ liệu hoặc manifest có sẵn cục bộ.
 - `PARTIALLY_READY`: một phần cần thiết đã có nhưng pipeline chưa hoàn chỉnh.
+- `PENDING`: cần thực hiện hoặc xác nhận trước khi dùng downstream.
 - `PROPOSED`: phương pháp hoặc kế hoạch tương lai, chưa được triển khai.
 - `PENDING TEAM APPROVAL`: quyết định chưa được nhóm phê duyệt.
 - `NOT IMPLEMENTED`: không tìm thấy triển khai trong repository.
@@ -16,11 +17,11 @@
 
 ## 1. Research Objective
 
-**`PROPOSED`** Mục tiêu nghiên cứu là dự đoán nguy cơ và thời gian tiến triển từ MCI tại baseline sang lần chẩn đoán Alzheimer đủ điều kiện đầu tiên, sử dụng đặc trưng lâm sàng và, khi có thể, biomarker trích xuất từ MRI.
+**Hướng nghiên cứu trọng tâm hiện tại:** dự đoán nguy cơ và thời gian tiến triển từ MCI tại baseline sang lần chẩn đoán Alzheimer đủ điều kiện đầu tiên bằng **3D CNN + DeepSurv**. CNN mã hóa MRI T1w baseline thành embedding; DeepSurv ước lượng log-risk bằng Cox partial likelihood. Clinical features có thể được nối với embedding nếu thiết kế fusion được chốt. MedicalNet 3D ResNet-18 là ứng viên encoder, chưa được xác nhận bằng checkpoint cụ thể.
 
 Thiết kế nghiên cứu được chia thành hai giai đoạn:
 
-1. **Thiết kế hiện tại — static baseline survival:** một dòng cho mỗi người; đặc trưng lâm sàng đo tại hoặc trước baseline MCI; tối đa một MRI baseline được chọn; thời gian bắt đầu từ baseline và kết thúc tại event/censoring date theo logic cohort hiện hành. Cox PH và DeepSurv là các mô hình dự kiến, chưa triển khai.
+1. **Thiết kế hiện tại — static baseline survival:** một dòng cho mỗi người; một MRI baseline được chọn và clinical features đo tại hoặc trước baseline MCI; thời gian bắt đầu từ baseline và kết thúc tại event/censoring date theo logic cohort hiện hành. CNN + DeepSurv là mô hình trọng tâm nhưng chưa được triển khai. DeepSurv chỉ nhận clinical vectors hiện có và mô hình Cox tuyến tính là prototype/đối chứng phụ, không thay thế mô hình trọng tâm.
 2. **Mở rộng tương lai — longitudinal/time-dependent survival:** nhiều phiên MRI trước event/censoring, biomarker MRI theo thời gian và covariate thay đổi theo thời gian. Đây là hướng nghiên cứu riêng, không phải thiết kế DeepSurv tĩnh hiện tại.
 
 ## 2. Current Project Status
@@ -29,15 +30,18 @@ Thiết kế nghiên cứu được chia thành hai giai đoạn:
 |---|---|---|
 | Xây cohort MCI và nhãn theo dõi | `IMPLEMENTED` | [`build_cohort.py`](../deepsurv_mlp/build_cohort.py) |
 | Tạo hàng survival gồm `time`, `event` và sáu đặc trưng lâm sàng | `IMPLEMENTED` | Đường dẫn `build_cohort()` trong mã; test cohort dùng dữ liệu tổng hợp |
+| Xuất cohort CSV từ dữ liệu ADNI thật | `DATA_AVAILABLE` | Chạy cục bộ ngày 2026-12-16 trên snapshot `29Nov2026`; 1.154 baseline rows, 900 nhãn 24 tháng; validation `PASS`, output trong ignored `results/cohort/` |
+| Clinical-vector DeepSurv và Cox tuyến tính | `IMPLEMENTED` | [`deepsurv.py`](../deepsurv_mlp/deepsurv.py), [`run_experiment.py`](../deepsurv_mlp/run_experiment.py); đầu vào là vector lâm sàng, chưa đánh giá trên cohort ADNI thật |
 | Helper áp dụng patient-level split và preprocessing | `IMPLEMENTED` | [`preprocessing.py`](../deepsurv_mlp/preprocessing.py); một phần được kiểm tra trong [`tests/test_baselines.py`](../tests/test_baselines.py) |
 | Survival participant split manifest cố định | `NOT IMPLEMENTED` | Chưa có manifest survival trong workspace |
 | Classifier Logistic Regression, Random Forest và MLP | `IMPLEMENTED` | Nhánh phân loại 24 tháng trong [`run_baselines.py`](../deepsurv_mlp/run_baselines.py) và [`ml_classification/`](../ml_classification/) |
-| Cox PH, DeepSurv/Cox loss, Kaplan–Meier hoặc competing-risk model | `NOT IMPLEMENTED` | Không có triển khai tương ứng trong source hiện tại |
-| Bộ đặc trưng số MRI tích hợp với cohort lâm sàng | `NOT IMPLEMENTED` | Có metadata và pilot ảnh; không có feature table MRI cục bộ |
-| Dữ liệu một dòng/người cho survival multimodal | `PARTIALLY_READY` | Cohort lâm sàng và manifest MRI baseline có; chưa có MRI biomarkers và split survival cố định |
+| CNN encoder + DeepSurv cho MRI baseline | `NOT IMPLEMENTED` | Chưa có CNN MRI encoder, MedicalNet checkpoint, image loader hoặc fusion pipeline |
+| Kaplan–Meier và metric survival | `IMPLEMENTED` | Helper trong [`metrics.py`](../deepsurv_mlp/metrics.py), được dùng bởi `run_experiment.py`; chưa phải kết quả đánh giá trên ADNI thật |
+| Competing-risk model | `NOT IMPLEMENTED` | Chưa có mô hình competing-risk/Fine–Gray |
+| Cohort output đã nối với 150 MRI baseline | `PENDING` | Mapping/outcome 150 người từng được kiểm tra trong bộ nhớ; chưa có bảng joined cohort được lưu |
 | Kiểm thử | `TESTED` | Test hiện có bao phủ cohort/preprocessing/classification bằng dữ liệu tổng hợp; các test **không được chạy lại trong lần cập nhật tài liệu này** |
 
-Tên thư mục `deepsurv_mlp/` không đồng nghĩa DeepSurv đã được cài đặt. `run_baselines.py` chạy Logistic Regression và Random Forest cho nhãn phân loại tại 24 tháng. MLP trong `ml_classification/` cũng là classifier nhị phân, dùng BCE chứ không dùng Cox partial likelihood. [`requirements.txt`](../requirements.txt) không khai báo thư viện survival chuyên dụng.
+`deepsurv_mlp/` có prototype DeepSurv cho clinical feature vectors và Cox partial-likelihood loss; nó không đọc NIfTI và không phải CNN + DeepSurv. `run_baselines.py` cùng MLP trong `ml_classification/` phục vụ phân loại 24 tháng, không phải mô hình survival trọng tâm. CNN + DeepSurv chưa có code/checkpoint. Cohort export thật đã validation `PASS`, nhưng cohort input đã nối với 150 MRI vẫn chưa được lưu.
 
 ## 3. Clinical Cohort Construction
 
@@ -137,21 +141,21 @@ Các giai đoạn dữ liệu cần phân biệt:
 5. Biomarker MRI dạng số đã trích xuất.
 6. Dataset baseline model-ready đã nối với cohort.
 
-Tình trạng ảnh baseline được cập nhật ngày 15/12/2026: 150/150 series đã tải, DICOM được đối chiếu manifest và validation; 150/150 NIfTI cùng JSON sidecar đã tạo và validation. Tám enhanced multi-frame giữ đủ 211 frames. Có ba warning thiếu Patient Position được ghi trong conversion manifest. Visual inspection trong 3D Slicer đã xem cả tám enhanced volumes và một conventional volume mẫu ở ba mặt phẳng; đây không phải đánh giá radiology hay kiểm tra từng lát cắt. Không có MRI numerical feature table nối với clinical data, nên NIfTI vẫn chưa phải đầu vào model-ready.
+Tình trạng ảnh baseline được cập nhật ngày 15/12/2026: 150/150 series đã tải, DICOM được đối chiếu manifest và validation; 150/150 NIfTI cùng JSON sidecar đã tạo và validation. Tám enhanced multi-frame giữ đủ 211 frames. Có ba warning thiếu Patient Position được ghi trong conversion manifest. Visual inspection trong 3D Slicer đã xem cả tám enhanced volumes và một conventional volume mẫu ở ba mặt phẳng; đây không phải đánh giá radiology hay kiểm tra từng lát cắt. NIfTI sẵn có là ảnh đầu vào tiềm năng cho CNN, nhưng chưa có image loader/preprocessing, CNN encoder hay bảng cohort đã nối bền vững với 150 ảnh; vì vậy dữ liệu chưa model-ready cho CNN + DeepSurv.
 
 ## 7. Baseline Survival Model Roadmap
 
-**`NOT IMPLEMENTED`** Cox PH, DeepSurv tĩnh, Cox partial likelihood, Kaplan–Meier, kiểm tra proportional hazards, C-index, time-dependent AUC, Brier score và calibration survival chưa có trong repository. Các metric ROC-AUC/Average Precision hiện có thuộc nhánh phân loại, không phải survival evaluation.
+**Trạng thái hiện tại:** clinical-vector DeepSurv, Cox partial-likelihood training loop và một số metric/Kaplan–Meier helpers có trong repository, nhưng chưa được chạy trên cohort ADNI thật. **CNN + DeepSurv chưa được triển khai.** Các metric ROC-AUC/Average Precision trong nhánh classification không thay thế đánh giá survival.
 
-**`PROPOSED` — thứ tự triển khai:**
+**`PROPOSED` — thứ tự triển khai theo hướng nghiên cứu chính:**
 
-1. Chốt endpoint, cohort, output và split survival; xác minh hàng dữ liệu 1.154 người.
-2. Tạo Cox PH làm mô hình survival tham chiếu và kiểm định assumptions.
-3. Tạo static baseline DeepSurv với một vector feature/người và loss survival phù hợp.
-4. Đánh giá bằng metric survival có censoring phù hợp; báo cáo uncertainty/calibration theo kế hoạch.
-5. So sánh clinical-only với clinical + MRI trên cùng participant split.
+1. Dùng cohort output đã validation, rồi nối đúng 150 participant với clinical baseline, `time`, `event` và MRI manifest; lưu crosswalk/output an toàn.
+2. Chốt participant-level split dùng chung; bảo đảm không rò rỉ người giữa train/validation/test.
+3. Chốt CNN encoder/checkpoint và preprocessing NIfTI (orientation, spacing, tensor shape, intensity normalization); MedicalNet 3D ResNet-18 là ứng viên cần kiểm tra, chưa phải lựa chọn đã xác nhận.
+4. Triển khai mô hình trọng tâm CNN encoder + DeepSurv. Bắt đầu bằng encoder frozen và DeepSurv head nhỏ; chỉ đánh giá fine-tuning có kiểm soát nếu validation cho phép.
+5. Đánh giá bằng metric survival có censoring phù hợp; so sánh MRI-only và MRI + clinical trên cùng split. Clinical-only DeepSurv hoặc Cox tuyến tính có thể là comparator phụ, không phải mục tiêu chính.
 
-DeepSurv tĩnh cần đầu vào số dạng vector cho mỗi người; volume `.nii.gz` không tự trở thành feature table. Cần pipeline trích xuất biomarker hoặc encoder ảnh được xác định/kiểm định trước khi dùng MRI.
+DeepSurv nhận vector feature cho mỗi người. Trong hướng hiện tại, CNN tạo embedding từ volume `.nii.gz` để đưa vào DeepSurv; không bắt buộc phải tạo ROI feature table trước. Prototype `deepsurv_mlp/` hiện chỉ nhận clinical vectors, nên cần một nhánh tích hợp ảnh mới.
 
 ## 8. Longitudinal MRI Extension
 
@@ -217,13 +221,13 @@ Longitudinal descriptive analysis khả thi dựa trên metadata counts; dynamic
 
 - Kiểm tra một dòng/người, tính hợp lệ của time/event và cohort inclusion.
 - Xác minh dữ liệu feature không vượt mốc baseline trong thiết kế static.
-- Xây Cox PH làm tham chiếu trước DeepSurv.
+- Triển khai và đánh giá CNN + DeepSurv làm mô hình trọng tâm; clinical-only DeepSurv và Cox tuyến tính/PH chỉ là comparator phụ nếu cần.
 - Chọn metric có xử lý censoring; không dùng metric phân loại 24 tháng thay thế metric survival.
 - Báo cáo calibration và bất định cùng performance discrimination.
-- So sánh clinical-only với clinical + MRI trên đúng cùng phân vùng người tham gia.
+- So sánh MRI-only với MRI + clinical trên đúng cùng participant split; có thể bổ sung clinical-only để đo đóng góp của MRI.
 - Định nghĩa riêng phân tích cause-specific và cumulative incidence nếu có competing dementia.
 
-Các test hiện có (`tests/test_build_cohort.py`, `tests/test_baselines.py`) kiểm tra một phần logic bằng dữ liệu tổng hợp: event AD đầu tiên, other dementia/uncertain, nhãn 24 tháng, feature baseline, split patient-level và preprocessing train-only. Chúng không kiểm thử MRI linkage, survival model, competing-risk estimation hay longitudinal time-varying model; không có test nào được chạy lại trong lần tạo tài liệu này.
+Các test hiện có (`tests/test_build_cohort.py`, `tests/test_baselines.py`) kiểm tra một phần logic bằng dữ liệu tổng hợp: event AD đầu tiên, other dementia/uncertain, nhãn 24 tháng, feature baseline, split patient-level và preprocessing train-only. Chúng không kiểm thử CNN + DeepSurv, MRI linkage, competing-risk estimation hay longitudinal time-varying model; không có test nào được chạy lại trong lần tạo tài liệu này.
 
 ## 11. Data Leakage and Reproducibility
 
@@ -231,10 +235,11 @@ Các nguyên tắc cho pipeline tương lai:
 
 - Baseline clinical feature không dùng phép đo sau baseline.
 - Baseline MRI không muộn hơn baseline và phải thuộc cửa sổ MRI được nhóm duyệt; cửa sổ 90 ngày trước đến hết ngày baseline đang dùng trong audit và chờ phê duyệt.
+- CNN preprocessing phải áp dụng nhất quán; mọi tham số được học từ dữ liệu (ví dụ normalization hoặc dimensionality reduction) chỉ fit trong training fold.
 - Longitudinal scan phải trước event/censor; endpoint-day scan bị loại nếu chưa xác định được thứ tự thời gian.
 - Chia train/validation/test theo người; toàn bộ session của cùng một người phải ở cùng split.
 - Fit imputation, missing indicators và scaling chỉ trên train.
-- Dùng chung participant split cho các so sánh clinical-only và clinical + MRI.
+- Dùng chung participant split cho các so sánh MRI-only, MRI + clinical và clinical-only.
 - Giữ dữ liệu ADNI định danh và ảnh thô ngoài GitHub công khai.
 
 `preprocessing.py` có helper áp dụng split manifest patient-level, nhưng không có manifest survival tái sử dụng trong workspace. README và `run_baselines.py` trỏ tới `results/splits/patient_splits.csv` cho classifier; đường dẫn đó không phải split survival và hiện cũng không có trong workspace. Tỷ lệ 70/15/15, seed 42 và stratification theo `event_type` chỉ là đề xuất lịch sử, chưa được phê duyệt hoặc triển khai.
@@ -248,8 +253,9 @@ Các nguyên tắc cho pipeline tương lai:
 | Other-cause dementia | `PENDING TEAM APPROVAL` | Xác nhận cách báo cáo cause-specific hazard và có cần cumulative incidence/Fine–Gray |
 | Baseline MRI lookback window | `PENDING TEAM APPROVAL` | Xác nhận cửa sổ 90 ngày trước baseline đến hết ngày baseline; số liệu audit hiện tại được tính theo cửa sổ này |
 | MRI tie-break baseline | `APPLIED — WORKING PROJECT DECISION` | Manifest v2 chọn candidate −48 ngày thay −50 ngày; không tuyên bố có phê duyệt nhóm riêng |
-| Survival participant split | `PENDING TEAM APPROVAL` | Tạo manifest cố định và dùng chung giữa Cox, DeepSurv và MRI |
-| MRI numerical features | `PARTIALLY_READY` | 150 NIfTI volumes và sidecars đã chuyển đổi/validation; chưa trích xuất biomarkers hoặc tạo dataset multimodal |
+| Survival participant split | `PENDING TEAM APPROVAL` | Tạo manifest cố định và dùng chung giữa CNN + DeepSurv và các comparator |
+| CNN encoder/checkpoint | `PENDING` | MedicalNet 3D ResNet-18 là ứng viên; repo chưa có encoder/checkpoint để xác minh kiến trúc và preprocessing |
+| CNN + DeepSurv cohort input | `PENDING` | 150 NIfTI đã validation; crosswalk/outcome audit từng khớp trong bộ nhớ nhưng chưa có joined cohort output, image loader hoặc tensor pipeline |
 | Longitudinal/time-dependent survival | `NOT IMPLEMENTED` | Chưa có feature table lặp theo thời gian hoặc mô hình chuyên dụng |
 | Số event trong subset MRI baseline | `DATA_AVAILABLE` | 38 AD trong 150 người; hạn chế quy mô cho mô hình phức tạp và cần đánh giá sự kiện theo split |
 | MRI follow-up | `PARTIALLY_READY` | Lịch chụp không đều, thiếu ảnh theo thời gian; availability có thể informative |
@@ -259,8 +265,9 @@ Các nguyên tắc cho pipeline tương lai:
 
 | File/thư mục | Vai trò | Trạng thái |
 |---|---|---|
-| [`README.md`](../README.md) | Cách tạo cohort và classifier 24 tháng; liên kết tới tài liệu canonical này | `IMPLEMENTED` reference |
-| [`deepsurv_mlp/build_cohort.py`](../deepsurv_mlp/build_cohort.py) | Baseline, follow-up, event/censor, feature và survival output | `IMPLEMENTED` |
+| [`README.md`](../README.md) | Export cohort, trạng thái dữ liệu và hướng nghiên cứu CNN + DeepSurv; liên kết tới tài liệu canonical này | `IMPLEMENTED` reference |
+| [`deepsurv_mlp/build_cohort.py`](../deepsurv_mlp/build_cohort.py) | Baseline, follow-up, event/censor, feature và survival output; cohort export `29Nov2026` đã validation `PASS` | `IMPLEMENTED`, output local-only |
+| [`deepsurv_mlp/deepsurv.py`](../deepsurv_mlp/deepsurv.py), [`deepsurv_mlp/run_experiment.py`](../deepsurv_mlp/run_experiment.py) | Clinical-vector DeepSurv và Cox tuyến tính prototype; không nhận ảnh MRI | `IMPLEMENTED`, chưa đánh giá trên ADNI thật |
 | [`deepsurv_mlp/preprocessing.py`](../deepsurv_mlp/preprocessing.py) | Split manifest patient-level và imputation/scaling helper | `IMPLEMENTED` |
 | [`deepsurv_mlp/run_baselines.py`](../deepsurv_mlp/run_baselines.py) | Logistic Regression / Random Forest cho nhãn 24 tháng | `IMPLEMENTED`, không phải survival |
 | [`ml_classification/`](../ml_classification/) | Nhánh phân loại; gồm MLP classifier BCE | `IMPLEMENTED`, không phải DeepSurv |
@@ -274,5 +281,5 @@ Các nguyên tắc cho pipeline tương lai:
 | [`data/raw/mri/dicom/ADNI3_BASELINE_DOWNLOAD_V1/extracted/`](../data/raw/mri/dicom/ADNI3_BASELINE_DOWNLOAD_V1/extracted/) | 28,463 extracted DICOM files for 150 selected series | `DATA_AVAILABLE`, extraction audit passed, local-only |
 | [`data/processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1/`](../data/processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1/) | 150 validated NIfTI volumes and 150 JSON sidecars | `DATA_AVAILABLE`, conversion complete, local-only |
 | [`data/reference/mri/dictionaries/DATADIC_09Dec2026.csv`](../data/reference/mri/dictionaries/DATADIC_09Dec2026.csv) | Data Dictionary cục bộ; có mô tả BSI nhưng không có BSI data table cục bộ | `DATA_AVAILABLE`, local-only |
-| [`docs/archive/SURVIVAL_ANALYSIS_AUDIT.md`](archive/SURVIVAL_ANALYSIS_AUDIT.md), [`docs/archive/SURVIVAL_ANALYSIS_PROTOCOL.md`](archive/SURVIVAL_ANALYSIS_PROTOCOL.md) | Audit và đề xuất phương pháp lịch sử; không phải nguồn ưu tiên khi khác code | Đã lưu trữ |
+| [`MRI_BASELINE_MANIFEST_REVIEW.md`](MRI_BASELINE_MANIFEST_REVIEW.md), [`DATA_MIGRATION_REPORT.md`](DATA_MIGRATION_REPORT.md) | Audit manifest/cohort/MRI và báo cáo migration | Bằng chứng hiện hành về dữ liệu MRI và vị trí file |
 
