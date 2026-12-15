@@ -1,0 +1,13 @@
+selection_policy_version,record_type,status,record_count,reason
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,MRI_IMAGE_RECORD,EXCLUDED,1709,Participant is not in the reconstructed clinical survival cohort.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,MRI_IMAGE_RECORD,EXCLUDED,831,MRI date is outside the inclusive 90-day baseline window; no invalid dates were found in cohort MRI records.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,MRI_SERIES,EXCLUDED,15,SERIES_SELECTED is FALSE; non-selected series are not used to fill participants.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,MRI_SERIES,EXCLUDED_ALTERNATIVE,1,One QC-selected alternative at -50 days was not chosen because the -48-day session is closer to baseline; original candidate remains unchanged.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PARTICIPANT,EXCLUDED,0,No participant with a valid selected series was excluded by v1.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PARTICIPANT,UNRESOLVED,0,"No unresolved eligibility, QC, mapping, date, or nearest-date tie remains."
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PILOT_SERIES,VERIFIED,1,"Exact selected identity; DICOM conversion, voxel comparison, NIfTI header and JSON metadata validation passed."
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PILOT_SERIES,PARTIAL,9,"Exact DICOM selected identity and conversion succeeded, but no matching existing NIfTI output is present for this series."
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PILOT_SERIES,MISMATCH,0,Pilot identity does not match the v1 selected manifest.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,PILOT_SERIES,UNRESOLVED,0,Insufficient DICOM/conversion metadata to classify the pilot entry.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,DOWNLOAD_SERIES,NOT_DOWNLOADED,140,No matching DICOM series exists in the local pilot tree.
+ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1,DOWNLOAD_SERIES,PARTIAL,9,"DICOM exists and is readable, but a matching existing NIfTI output is absent."

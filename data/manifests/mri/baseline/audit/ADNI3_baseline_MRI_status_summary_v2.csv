@@ -1,0 +1,12 @@
+metric,value,count
+download_status,DOWNLOADED,9
+download_status,NOT_DOWNLOADED,140
+download_status,VERIFIED,1
+conversion_status,NOT_APPLICABLE,140
+conversion_status,PENDING,9
+conversion_status,VALIDATED,1
+dicom_validation_status,COMPLETE_READABLE_EXACT_SERIES,10
+dicom_validation_status,NOT_APPLICABLE_NO_PILOT_DICOM,140
+nifti_validation_status,NOT_APPLICABLE,140
+nifti_validation_status,PENDING_EXISTING_NIFTI_ABSENT,9
+nifti_validation_status,VALIDATED_EXISTING_NIFTI,1

@@ -4,8 +4,8 @@ datasets.py - chon bo du lieu theo TEN thay vi go duong dan day du (dung cho run
 Thu muc du lieu duoc chon theo thu tu uu tien:
      --data-dir "D:/adni"
      > bien moi truong ADNI_DATA_DIR  (DEEPSURV_DATA_DIR la ten cu, van dung duoc)
-     > thu muc Data/ o goc du an, ngay ben ngoai ml_classification/ (khong phan biet hoa thuong; chi nhan neu co .csv)
-     > thu muc data/ nam canh code, ben trong ml_classification/ (chi nhan neu co .csv).
+     > data/processed/clinical o goc du an (co .csv)
+     > thu muc data/ o goc du an hoac data/ canh code (tuong thich cu, chi nhan neu co .csv).
 MOI file .csv trong thu muc do deu hien trong menu, nhung chi file cohort (1 dong / benh nhan, co cot
 time va event) moi chay duoc; bang ADNI goc (nhieu dong / benh nhan) se bi bao thieu cot.
 
@@ -40,13 +40,19 @@ def _has_csv(d: str) -> bool:
 
 
 def resolve_dir(data_dir: str | None = None) -> str:
-    """Thu tu uu tien: --data-dir > bien moi truong > Data/ o goc du an > data/ canh code (2 thu muc sau chi nhan neu co csv)."""
+    """Thu tu: --data-dir > bien moi truong > processed/clinical > cac thu muc data/ cu."""
     if data_dir:
         return os.path.abspath(os.path.expanduser(data_dir))
     for var in ENV_VARS:
         if os.environ.get(var):
             return os.path.abspath(os.path.expanduser(os.environ[var]))
-    cands = _data_dirs(PROJECT) + _data_dirs(HERE)
+    cands = []
+    for parent_data in _data_dirs(PROJECT):
+        processed_clinical = os.path.join(parent_data, "processed", "clinical")
+        if os.path.isdir(processed_clinical):
+            cands.append(processed_clinical)
+        cands.append(parent_data)
+    cands.extend(_data_dirs(HERE))
     for cand in cands:
         if _has_csv(cand):
             return cand
