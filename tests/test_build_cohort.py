@@ -4,6 +4,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from collections import Counter
+from datetime import date
 from pathlib import Path
 
 
@@ -72,7 +74,9 @@ class BuildCohortTest(unittest.TestCase):
                 cls.columns = reader.fieldnames
                 cls.survival = {row['RID']: row for row in reader}
             with (out / 'adni_24m.csv').open(newline='') as stream:
-                cls.binary = {row['RID']: row['event_24m'] for row in csv.DictReader(stream)}
+                reader = csv.DictReader(stream)
+                cls.binary_columns = reader.fieldnames
+                cls.binary = {row['RID']: row['event_24m'] for row in reader}
             cls.report = json.loads((out / 'cohort_summary.json').read_text())
 
     def setUp(self):
@@ -91,7 +95,52 @@ class BuildCohortTest(unittest.TestCase):
         self.assertAlmostEqual(float(self.survival['5']['time']), 5.979466, places=5)
 
     def test_binary_labels_require_observed_status_by_24_months(self):
+        self.assertEqual(self.binary_columns, ['RID', 'event_24m', 'AGE', 'SEX', 'EDU', 'MMSE', 'ADAS13', 'FAQ'])
         self.assertEqual(self.binary, {'1': '1', '3': '0', '8': '0', '9': '1', '10': '0'})
+
+    def test_summary_reports_aggregate_validation_counts(self):
+        self.assertEqual(self.report['validation']['status'], 'PASS')
+        baseline = self.report['validation']['baseline']
+        binary = self.report['validation']['binary_24m']
+        predictors = self.report['validation']['predictors']
+        self.assertEqual((baseline['rows'], baseline['unique_participants']), (8, 8))
+        self.assertEqual(baseline['duplicate_participants'], 0)
+        self.assertEqual(baseline['missing_participant_ids'], 0)
+        self.assertEqual((baseline['events'], baseline['censored']), (3, 5))
+        self.assertEqual(baseline['invalid_event_values'], 0)
+        self.assertEqual(baseline['event_mismatches'], 0)
+        self.assertEqual(baseline['invalid_durations'], 0)
+        self.assertEqual(baseline['duration_mismatches'], 0)
+        self.assertEqual((binary['rows'], binary['unique_participants']), (5, 5))
+        self.assertEqual(binary['missing_participant_ids'], 0)
+        self.assertEqual(binary['duplicate_participants'], 0)
+        self.assertEqual(binary['not_in_baseline_cohort'], 0)
+        self.assertEqual(binary['label_mismatches'], 0)
+        self.assertEqual(binary['feature_mismatches'], 0)
+        self.assertGreater(predictors['selected_baseline_measurements'], 0)
+        self.assertEqual(predictors['post_baseline_measurements_used'], 0)
+
+    def test_validation_rejects_duplicate_participants_without_listing_ids(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        from build_cohort import DAYS_PER_MONTH, FollowUp, validate_cohort_rows
+
+        outcome = FollowUp(date(2020, 1, 1), date(2020, 2, 1), 'last_followup')
+        row = {
+            'RID': 'synthetic',
+            'time': 31 / DAYS_PER_MONTH,
+            'event': 0,
+        }
+        with self.assertRaisesRegex(ValueError, 'baseline duplicates=1'):
+            validate_cohort_rows([row, dict(row)], [], {'synthetic': outcome}, Counter())
+
+    def test_validation_rejects_invalid_duration(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        from build_cohort import FollowUp, validate_cohort_rows
+
+        outcome = FollowUp(date(2020, 1, 1), date(2020, 2, 1), 'last_followup')
+        row = {'RID': 'synthetic', 'time': 0, 'event': 0}
+        with self.assertRaisesRegex(ValueError, 'duration errors=2'):
+            validate_cohort_rows([row], [], {'synthetic': outcome}, Counter())
 
     def test_keeps_only_valid_baseline_features_and_surfaces_conflicts_as_missing(self):
         row = self.survival['1']

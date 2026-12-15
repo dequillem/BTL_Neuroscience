@@ -7,14 +7,16 @@ Thiết kế, trạng thái và các quyết định phương pháp Survival Ana
 Chạy từ thư mục gốc của repo với các bảng `DXSUM`, `PTDEMOG`, `MMSE`, `ADAS` và `FAQ` trong `data/raw/clinical/`.
 
 ```bash
-python3 deepsurv_mlp/build_cohort.py
+python deepsurv_mlp/build_cohort.py --data-dir data/raw/clinical --snapshot 29Nov2026 --output-dir results/cohort
 ```
 
-Script tạo các tệp trong `results/cohort/`, thư mục cục bộ đã được Git bỏ qua.
+Chạy lệnh trên máy có quyền truy cập dữ liệu ADNI được phê duyệt; không đưa các CSV nguồn hoặc cohort đầu ra lên Git. Script tạo/cập nhật các tệp trong `results/cohort/`, thư mục local đã được Git bỏ qua. Log terminal và `cohort_summary.json` chỉ chứa số liệu tổng hợp.
 
-- `adni_baseline.csv` cung cấp dữ liệu đầu vào cho phân tích sống còn. Mỗi `RID` có một dòng với `time`, `event` và sáu đặc trưng Tier A.
-- `adni_24m.csv` dùng cho Logistic Regression hoặc Random Forest. `event_24m = 1` nếu lần đầu ghi nhận Alzheimer trong vòng 24 tháng lịch kể từ mốc MCI. Nhãn `0` cần bằng chứng theo dõi đến mốc này hoặc xa hơn. Trường hợp kiểm duyệt sớm và sa sút trí tuệ do nguyên nhân khác tại hoặc trước mốc được loại khỏi bảng phân loại.
-- `cohort_summary.json` ghi số lượng người được chọn, lý do loại, số biến cố, số bị kiểm duyệt và số giá trị thiếu theo cột.
+- `adni_baseline.csv`: `RID, time, event, AGE, SEX, EDU, MMSE, ADAS13, FAQ`; mỗi `RID` có tối đa một dòng, `time` tính theo tháng.
+- `adni_24m.csv`: `RID, event_24m, AGE, SEX, EDU, MMSE, ADAS13, FAQ`. Nhãn `0/1` chỉ được ghi khi đã quan sát đủ thông tin theo quy tắc 24 tháng hiện hành; các trường hợp kiểm duyệt sớm/không xác định bị bỏ khỏi bảng này.
+- `cohort_summary.json`: JSON keys `input_snapshot`, `score_lookback_days`, `mci_at_baseline`, `exclusions`, `survival_rows`, `alzheimer_events`, `censoring`, `binary_24m`, `missing_features`, `validation`; các trường validation chỉ là số liệu tổng hợp.
+
+Exporter kiểm tra khóa participant duy nhất, event/label hợp lệ, duration dương, membership và đặc trưng của bảng 24 tháng so với cohort survival, cùng mốc ngày của predictors. Nếu đạt, `cohort_summary.json` ghi `validation.status = "PASS"` và các số đếm aggregate; nếu lỗi, export dừng với thông báo tổng hợp, không in ID cá nhân. Chỉ dùng output downstream khi validation pass; các file cohort là local-only.
 
 Mốc ban đầu là lượt `bl` có `DIAGNOSIS = 2` sớm nhất theo `EXAMDATE`. Người đã có sa sút trí tuệ tại hoặc trước mốc, hoặc thiếu thời gian theo dõi dương, bị loại. Điểm `MMSE`, `ADAS13` và `FAQ` lấy từ phép đo hợp lệ gần nhất trong khoảng từ 90 ngày trước mốc đến hết ngày mốc. Thông tin nhân khẩu lấy từ lần ghi hợp lệ gần nhất đến ngày mốc. Tuổi được tính theo năm sinh. Các giá trị thiếu để trống để xử lý sau khi chia tập.
 

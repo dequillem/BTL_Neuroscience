@@ -4,6 +4,7 @@ import argparse
 import calendar
 import csv
 import json
+import math
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date
@@ -123,7 +124,7 @@ def build_followup(data_dir, snapshot):
     return followup, len(baselines), dict(exclusions)
 
 
-def latest_values(data_dir, snapshot, table, fields, followup, lookback_days=None):
+def latest_values(data_dir, snapshot, table, fields, followup, lookback_days=None, feature_audit=None):
     observations = defaultdict(dict)
     for row in read_table(data_dir, table, snapshot, ('RID', 'VISDATE', *fields)):
         rid = row['RID']
@@ -152,16 +153,26 @@ def latest_values(data_dir, snapshot, table, fields, followup, lookback_days=Non
                 observations[rid][field] = (day, {value})
             elif day == latest_day:
                 values.add(value)
-    return {
-        rid: {field: next(iter(values)) for field, (_, values) in entries.items() if len(values) == 1}
-        for rid, entries in observations.items()
-    }
+    selected = {}
+    for rid, entries in observations.items():
+        selected[rid] = {}
+        for field, (day, values) in entries.items():
+            if len(values) != 1:
+                continue
+            if feature_audit is not None:
+                feature_audit['selected_measurements'] += 1
+                if day > followup[rid].baseline:
+                    feature_audit['post_baseline_measurements_used'] += 1
+            selected[rid][field] = next(iter(values))
+    return selected
 
 
-def build_features(data_dir, snapshot, followup):
-    demographics = latest_values(data_dir, snapshot, 'PTDEMOG', DEMOGRAPHICS, followup)
+def build_features(data_dir, snapshot, followup, feature_audit=None):
+    demographics = latest_values(data_dir, snapshot, 'PTDEMOG', DEMOGRAPHICS, followup,
+                                 feature_audit=feature_audit)
     scores = {
-        table: latest_values(data_dir, snapshot, table, {field: (low, high)}, followup, SCORE_LOOKBACK_DAYS)
+        table: latest_values(data_dir, snapshot, table, {field: (low, high)}, followup,
+                             SCORE_LOOKBACK_DAYS, feature_audit=feature_audit)
         for table, (field, low, high) in SCORES.items()
     }
     for rid, outcome in sorted(followup.items()):
@@ -181,6 +192,126 @@ def write_csv(path, columns, rows):
         writer.writerows(rows)
 
 
+def validate_cohort_rows(survival_rows, binary_rows, followup, feature_audit):
+    survival_ids = [str(row['RID']) for row in survival_rows if row.get('RID') not in (None, '')]
+    binary_ids = [str(row['RID']) for row in binary_rows if row.get('RID') not in (None, '')]
+    survival_set = set(survival_ids)
+    binary_set = set(binary_ids)
+    survival_duplicates = len(survival_ids) - len(survival_set)
+    binary_duplicates = len(binary_ids) - len(binary_set)
+    followup_ids = set(followup)
+    missing_survival_ids = len(followup_ids - survival_set)
+    unexpected_survival_ids = len(survival_set - followup_ids)
+    binary_not_in_survival = len(binary_set - survival_set)
+
+    durations = []
+    invalid_durations = 0
+    duration_mismatches = 0
+    event_mismatches = 0
+    for row in survival_rows:
+        rid = str(row.get('RID', ''))
+        try:
+            duration = float(row['time'])
+        except (KeyError, TypeError, ValueError):
+            duration = float('nan')
+        if not math.isfinite(duration) or duration <= 0:
+            invalid_durations += 1
+        else:
+            durations.append(duration)
+        if rid in followup:
+            result = followup[rid]
+            expected_duration = (result.end - result.baseline).days / DAYS_PER_MONTH
+            if not math.isfinite(duration) or abs(duration - expected_duration) > 0.00000001:
+                duration_mismatches += 1
+            try:
+                if int(row['event']) != result.event:
+                    event_mismatches += 1
+            except (KeyError, TypeError, ValueError):
+                event_mismatches += 1
+
+    invalid_events = sum(row.get('event') not in (0, 1) for row in survival_rows)
+    invalid_binary_labels = sum(row.get('event_24m') not in (0, 1) for row in binary_rows)
+    label_mismatches = 0
+    feature_mismatches = 0
+    survival_by_id = {str(row['RID']): row for row in survival_rows if row.get('RID') not in (None, '')}
+    for row in binary_rows:
+        rid = str(row.get('RID', ''))
+        result = followup.get(rid)
+        if result is None or result.label_at_24_months() != row.get('event_24m'):
+            label_mismatches += 1
+        baseline_row = survival_by_id.get(rid)
+        if baseline_row is not None and any(baseline_row.get(field) != row.get(field) for field in FEATURES):
+            feature_mismatches += 1
+
+    invalid_participant_ids = (
+        len(survival_rows) - len(survival_ids)
+        + len(binary_rows) - len(binary_ids)
+    )
+    post_baseline_measurements = feature_audit['post_baseline_measurements_used']
+    validation = {
+        'baseline': {
+            'rows': len(survival_rows),
+            'unique_participants': len(survival_set),
+            'missing_participant_ids': len(survival_rows) - len(survival_ids),
+            'duplicate_participants': survival_duplicates,
+            'events': sum(row.get('event') == 1 for row in survival_rows),
+            'censored': sum(row.get('event') == 0 for row in survival_rows),
+            'invalid_event_values': invalid_events,
+            'event_mismatches': event_mismatches,
+            'invalid_durations': invalid_durations,
+            'duration_mismatches': duration_mismatches,
+            'duration_min_months': round(min(durations), 8) if durations else None,
+            'duration_max_months': round(max(durations), 8) if durations else None,
+            'missing_from_output': missing_survival_ids,
+            'unexpected_participants': unexpected_survival_ids,
+        },
+        'binary_24m': {
+            'rows': len(binary_rows),
+            'unique_participants': len(binary_set),
+            'missing_participant_ids': len(binary_rows) - len(binary_ids),
+            'duplicate_participants': binary_duplicates,
+            'not_in_baseline_cohort': binary_not_in_survival,
+            'invalid_labels': invalid_binary_labels,
+            'label_mismatches': label_mismatches,
+            'feature_mismatches': feature_mismatches,
+        },
+        'predictors': {
+            'selected_baseline_measurements': feature_audit['selected_measurements'],
+            'post_baseline_measurements_used': post_baseline_measurements,
+        },
+    }
+
+    failures = (
+        invalid_participant_ids,
+        survival_duplicates,
+        binary_duplicates,
+        missing_survival_ids,
+        unexpected_survival_ids,
+        binary_not_in_survival,
+        invalid_durations,
+        duration_mismatches,
+        event_mismatches,
+        invalid_events,
+        invalid_binary_labels,
+        label_mismatches,
+        feature_mismatches,
+        post_baseline_measurements,
+    )
+    if any(failures):
+        raise ValueError(
+            'Cohort validation failed: '
+            f'invalid participant IDs={invalid_participant_ids}, '
+            f'baseline duplicates={survival_duplicates}, 24-month duplicates={binary_duplicates}, '
+            f'duration errors={invalid_durations + duration_mismatches}, '
+            f'event errors={event_mismatches + invalid_events}, '
+            f'24-month consistency errors={binary_not_in_survival + invalid_binary_labels + label_mismatches + feature_mismatches}, '
+            f'baseline coverage errors={missing_survival_ids + unexpected_survival_ids}, '
+            f'post-baseline predictors={post_baseline_measurements}.'
+        )
+    validation['status'] = 'PASS'
+    return validation
+
+
 def build_cohort(data_dir, snapshot, output_dir):
     followup, baseline_count, exclusions = build_followup(data_dir, snapshot)
     if not followup:
@@ -188,7 +319,8 @@ def build_cohort(data_dir, snapshot, output_dir):
     survival_rows = []
     binary_rows = []
     missing = Counter({field: 0 for field in FEATURES})
-    for rid, features in build_features(data_dir, snapshot, followup):
+    feature_audit = Counter()
+    for rid, features in build_features(data_dir, snapshot, followup, feature_audit):
         result = followup[rid]
         time = (result.end - result.baseline).days / DAYS_PER_MONTH
         survival_rows.append(dict(RID=rid, time=round(time, 8), event=result.event, **features))
@@ -199,6 +331,7 @@ def build_cohort(data_dir, snapshot, output_dir):
 
     events = sum(row['event'] for row in survival_rows)
     positives = sum(row['event_24m'] for row in binary_rows)
+    validation = validate_cohort_rows(survival_rows, binary_rows, followup, feature_audit)
     summary = {
         'input_snapshot': snapshot,
         'score_lookback_days': SCORE_LOOKBACK_DAYS,
@@ -214,6 +347,7 @@ def build_cohort(data_dir, snapshot, output_dir):
             'status_unknown': len(survival_rows) - len(binary_rows),
         },
         'missing_features': dict(missing),
+        'validation': validation,
     }
 
     output_dir.mkdir(parents=True, exist_ok=True)
