@@ -35,9 +35,9 @@ METRICS = ["accuracy", "precision", "recall", "f1", "roc_auc", "pr_auc"]
 # ----------------------------------------------------------------------------- tham so
 def add_common_args(ap: argparse.ArgumentParser) -> argparse.ArgumentParser:
     ap.add_argument("--data", default=None,
-                    help="ten file trong thu muc data/ (khong can .csv) hoac 'synthetic'. Bo trong = hien menu")
+                    help="ten file trong thu muc du lieu (khong can .csv) hoac 'synthetic'. Bo trong = hien menu")
     ap.add_argument("--data-dir", default=None,
-                    help="thu muc chua cac file .csv (mac dinh: ./data, ../data hoac bien moi truong DEEPSURV_DATA_DIR)")
+                    help="thu muc chua cac file .csv (mac dinh: data/processed/clinical hoac bien moi truong ADNI_DATA_DIR)")
     ap.add_argument("--list", action="store_true", help="liet ke cac bo du lieu roi thoat")
     ap.add_argument("--horizon", type=int, nargs="+", default=[24],
                     help="moc H (thang). Mac dinh 24. Vi du: --horizon 12 24 36")

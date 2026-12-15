@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory
 
 
 PROJECT = Path(__file__).resolve().parents[1]
+DEFAULT_DATA_DIR = PROJECT / 'data' / 'raw' / 'clinical'
 SCORE_LOOKBACK_DAYS = 90
 HORIZON_MONTHS = 24
 DAYS_PER_MONTH = 365.25 / 12
@@ -228,7 +229,7 @@ def build_cohort(data_dir, snapshot, output_dir):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--data-dir', type=Path, default=PROJECT / 'data')
+    parser.add_argument('--data-dir', type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument('--snapshot', default='29Nov2026')
     parser.add_argument('--output-dir', type=Path, default=PROJECT / 'results' / 'cohort')
     args = parser.parse_args()

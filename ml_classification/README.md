@@ -12,7 +12,7 @@ source .venv/bin/activate            # macOS / Linux
 pip install -r requirements.txt      # cần: numpy, pandas, scikit-learn, matplotlib, torch, openpyxl (openpyxl để ghi file Excel)
 
 python ml_classification/run_all.py --data synthetic                 # thử với dữ liệu giả lập (H = 24)
-python ml_classification/run_all.py                                  # hiện menu chọn bộ dữ liệu trong Data/
+python ml_classification/run_all.py                                  # hiện menu cohort CSV trong data/processed/clinical/
 python ml_classification/run_all.py --data clinical_final --horizon 12 24 36
 python ml_classification/run_all.py --list                           # liệt kê dữ liệu
 python ml_classification/logistic_regression.py                      # chạy riêng từng mô hình (tương tự random_forest.py, mlp_model.py)
@@ -27,11 +27,11 @@ Tham số chung của mọi script: `--data`, `--data-dir`, `--list`, `--horizon
 `<tên>` là `classification` khi chạy `run_all.py`, và `logistic_regression` / `random_forest` / `mlp` khi chạy riêng từng mô hình (nên các lần chạy không ghi đè lên nhau).
 
 ## Dữ liệu đầu vào
-File cohort `.csv` đặt trong **`ADNI_MCI_Project/Data/`**, **1 dòng / bệnh nhân MCI**, chỉ đặc trưng tại baseline, gồm: `time` (tháng từ baseline, > 0), `event` (1 = chuyển sang AD, 0 = censored), các cột đặc trưng. Tùy chọn: cột mã bệnh nhân (vd `RID`, để kiểm tra trùng) và cột `split` (train/val/test) nếu nhóm đã chia sẵn.
+File cohort `.csv` đặt trong **`data/processed/clinical/`**, **1 dòng / bệnh nhân MCI**, chỉ đặc trưng tại baseline, gồm: `time` (tháng từ baseline, > 0), `event` (1 = chuyển sang AD, 0 = censored), các cột đặc trưng. Tùy chọn: cột mã bệnh nhân (vd `RID`, để kiểm tra trùng) và cột `split` (train/val/test) nếu nhóm đã chia sẵn. Hiện repository chưa có CSV model-ready ở thư mục này; không dùng CSV thô dưới `data/raw/clinical/` thay thế cohort.
 
-Thư mục dữ liệu được chọn theo thứ tự: `--data-dir` > biến môi trường `ADNI_DATA_DIR` (tên cũ `DEEPSURV_DATA_DIR` vẫn dùng được) > `Data/` ở gốc dự án > `data/` cạnh code. Menu liệt kê **mọi** file `.csv` trong thư mục đó, nhưng chỉ file cohort (có `time`, `event`) mới chạy được; bảng ADNI gốc sẽ báo thiếu cột.
+Thư mục dữ liệu được chọn theo thứ tự: `--data-dir` > biến môi trường `ADNI_DATA_DIR` (tên cũ `DEEPSURV_DATA_DIR` vẫn dùng được) > `data/processed/clinical/` > các thư mục `data/` tương thích cũ. Menu liệt kê **mọi** file `.csv` ở cấp đầu thư mục được chọn, nhưng chỉ file cohort (có `time`, `event`) mới chạy được.
 
-Khai báo tên cột trong **`Data/datasets.json`** (khóa = tên file không có `.csv`):
+Khai báo tên cột trong **`data/processed/clinical/datasets.json`** (khóa = tên file không có `.csv`):
 ```json
 {"clinical_final": {"time_col": "time", "event_col": "event", "patient_col": "RID",
                     "features": ["AGE", "SEX", "EDU", "MMSE", "ADAS13", "FAQ"]}}
