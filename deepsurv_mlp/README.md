@@ -2,7 +2,7 @@
 
 Phần việc: **xây mô hình deep learning**. Code PyTorch thuần (không cần pycox), đã kiểm chứng với scikit-survival / lifelines.
 
-> **Phạm vi hiện tại:** module này triển khai DeepSurv trên clinical feature vectors và Cox tuyến tính làm đối chứng; đây chưa phải mô hình nghiên cứu chính CNN + DeepSurv. CNN encoder, pipeline đọc/preprocess NIfTI, MedicalNet checkpoint và nhánh fusion chưa có trong repository. Dùng các lệnh bên dưới cho prototype clinical-only hoặc dữ liệu tổng hợp, không coi là chạy mô hình ảnh.
+> **Phạm vi hiện tại:** module này triển khai DeepSurv trên clinical feature vectors và Cox tuyến tính làm đối chứng; mã nguồn trong `deepsurv_mlp/` chưa trực tiếp tích hợp pipeline đọc/preprocess NIfTI hay gọi encoder MRI. Mã nguồn `Tencent/MedicalNet` 3D ResNet-18 hiện đặt tại thư mục gốc [`MedicalNet/`](../MedicalNet/) (thông tin checkpoint local tại [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md)), còn artifact embedding 512 chiều và kết quả 5-fold CV từ Colab handover nằm tại [`data/handover/colab_v1/`](../data/handover/colab_v1/) và [`docs/audits/colab_5fold/`](../docs/audits/colab_5fold/). Dùng các lệnh bên dưới cho prototype clinical-only hoặc dữ liệu tổng hợp, không coi là chạy pipeline ảnh đầu-cuối.
 
 ## Cấu trúc
 | File | Vai trò |

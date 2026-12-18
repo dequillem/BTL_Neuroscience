@@ -17,7 +17,7 @@
 
 ## 1. Research Objective
 
-**Hướng nghiên cứu trọng tâm hiện tại:** dự đoán nguy cơ và thời gian tiến triển từ MCI tại baseline sang lần chẩn đoán Alzheimer đủ điều kiện đầu tiên bằng **3D CNN + DeepSurv**. CNN mã hóa MRI T1w baseline thành embedding; DeepSurv ước lượng log-risk bằng Cox partial likelihood. Clinical features có thể được nối với embedding nếu thiết kế fusion được chốt. MedicalNet 3D ResNet-18 là ứng viên encoder, chưa được xác nhận bằng checkpoint cụ thể.
+**Hướng nghiên cứu trọng tâm hiện tại:** dự đoán nguy cơ và thời gian tiến triển từ MCI tại baseline sang lần chẩn đoán Alzheimer đủ điều kiện đầu tiên bằng **3D CNN (`MedicalNet` 3D ResNet-18) + DeepSurv / Cox**. CNN mã hóa MRI T1w baseline thành embedding 512 chiều (`layer4` + global average pooling); mô hình survival (Cox / DeepSurv) ước lượng log-risk bằng Cox partial likelihood, có thể kết hợp với clinical features. Mã nguồn `Tencent/MedicalNet` được đặt tại [`MedicalNet/`](../MedicalNet/) ở thư mục gốc repo, còn metadata cấu hình/checkpoint local nằm tại [`configs/preprocessing_config.json`](../configs/preprocessing_config.json) và [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md).
 
 Thiết kế nghiên cứu được chia thành hai giai đoạn:
 
@@ -35,13 +35,13 @@ Thiết kế nghiên cứu được chia thành hai giai đoạn:
 | Helper áp dụng patient-level split và preprocessing | `IMPLEMENTED` | [`preprocessing.py`](../deepsurv_mlp/preprocessing.py); một phần được kiểm tra trong [`tests/test_baselines.py`](../tests/test_baselines.py) |
 | Survival participant split manifest cố định | `NOT IMPLEMENTED` | Chưa có manifest survival trong workspace |
 | Classifier Logistic Regression, Random Forest và MLP | `IMPLEMENTED` | Nhánh phân loại 24 tháng trong [`run_baselines.py`](../deepsurv_mlp/run_baselines.py) và [`ml_classification/`](../ml_classification/) |
-| CNN encoder + DeepSurv cho MRI baseline | `NOT IMPLEMENTED` | Chưa có CNN MRI encoder, MedicalNet checkpoint, image loader hoặc fusion pipeline |
-| Kaplan–Meier và metric survival | `IMPLEMENTED` | Helper trong [`metrics.py`](../deepsurv_mlp/metrics.py), được dùng bởi `run_experiment.py`; chưa phải kết quả đánh giá trên ADNI thật |
+| CNN encoder (`MedicalNet`) + DeepSurv / Cox cho MRI baseline | `PARTIALLY_READY` | Mã nguồn `MedicalNet/` đặt tại root; checkpoint `resnet_18_23dataset.pth` lưu local-only tại `results/pretrained_weights/` (mô tả ở [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md)). Artifact embedding 512 chiều và kết quả 5-fold CV (149 người, 38 AD events) từ Colab handover có tại [`data/handover/colab_v1/`](../data/handover/colab_v1/) và [`docs/audits/colab_5fold/`](audits/colab_5fold/) (`PASS_WITH_CAVEATS`, giá trị gia tăng của MRI chưa được chứng minh). Tuy nhiên, pipeline tiền xử lý/trích xuất NIfTI đầu-cuối chạy cục bộ chưa được gộp vào `deepsurv_mlp/` và chưa được xác minh ở mức source code (`NOT_VERIFIED`) |
+| Kaplan–Meier và metric survival | `IMPLEMENTED` | Helper trong [`metrics.py`](../deepsurv_mlp/metrics.py), được dùng bởi `run_experiment.py`; đánh giá 5-fold CV thăm dò cho cohort MRI 149 người nằm trong [`docs/audits/colab_5fold/`](audits/colab_5fold/) |
 | Competing-risk model | `NOT IMPLEMENTED` | Chưa có mô hình competing-risk/Fine–Gray |
-| Cohort output đã nối với 150 MRI baseline | `PENDING` | Mapping/outcome 150 người từng được kiểm tra trong bộ nhớ; chưa có bảng joined cohort được lưu |
+| Cohort output đã nối với MRI baseline | `DATA_AVAILABLE` | Bảng nối 149 người có MRI baseline, embedding 512 chiều và metadata từ Colab handover được lưu tại [`data/handover/colab_v1/`](../data/handover/colab_v1/); còn cần giữ kiểm soát truy cập dữ liệu ADNI |
 | Kiểm thử | `TESTED` | Test hiện có bao phủ cohort/preprocessing/classification bằng dữ liệu tổng hợp; các test **không được chạy lại trong lần cập nhật tài liệu này** |
 
-`deepsurv_mlp/` có prototype DeepSurv cho clinical feature vectors và Cox partial-likelihood loss; nó không đọc NIfTI và không phải CNN + DeepSurv. `run_baselines.py` cùng MLP trong `ml_classification/` phục vụ phân loại 24 tháng, không phải mô hình survival trọng tâm. CNN + DeepSurv chưa có code/checkpoint. Cohort export thật đã validation `PASS`, nhưng cohort input đã nối với 150 MRI vẫn chưa được lưu.
+`deepsurv_mlp/` có prototype DeepSurv cho clinical feature vectors và Cox partial-likelihood loss; nó chưa trực tiếp đọc NIfTI hoặc gọi `MedicalNet/`. `run_baselines.py` cùng MLP trong `ml_classification/` phục vụ phân loại 24 tháng, không phải mô hình survival trọng tâm. Mã nguồn `MedicalNet/` hiện đặt ở thư mục gốc của repo cùng cấu hình tại `configs/preprocessing_config.json`, assets công khai tại `assets/public/`, và artifact thí nghiệm 5-fold CV (149 người) từ Colab handover tại `data/handover/colab_v1/` và `docs/audits/colab_5fold/`.
 
 ## 3. Clinical Cohort Construction
 
@@ -151,7 +151,7 @@ Tình trạng ảnh baseline được cập nhật ngày 15/12/2026: 150/150 ser
 
 1. Dùng cohort output đã validation, rồi nối đúng 150 participant với clinical baseline, `time`, `event` và MRI manifest; lưu crosswalk/output an toàn.
 2. Chốt participant-level split dùng chung; bảo đảm không rò rỉ người giữa train/validation/test.
-3. Chốt CNN encoder/checkpoint và preprocessing NIfTI (orientation, spacing, tensor shape, intensity normalization); MedicalNet 3D ResNet-18 là ứng viên cần kiểm tra, chưa phải lựa chọn đã xác nhận.
+3. Rà soát và đồng bộ pipeline tiền xử lý NIfTI + trích xuất `MedicalNet/` (3D ResNet-18 frozen, `configs/preprocessing_config.json`, checkpoint local `results/pretrained_weights/resnet_18_23dataset.pth`) thành mã nguồn tái lập cục bộ đã được xác minh ở mức source code.
 4. Triển khai mô hình trọng tâm CNN encoder + DeepSurv. Bắt đầu bằng encoder frozen và DeepSurv head nhỏ; chỉ đánh giá fine-tuning có kiểm soát nếu validation cho phép.
 5. Đánh giá bằng metric survival có censoring phù hợp; so sánh MRI-only và MRI + clinical trên cùng split. Clinical-only DeepSurv hoặc Cox tuyến tính có thể là comparator phụ, không phải mục tiêu chính.
 
@@ -254,8 +254,8 @@ Các nguyên tắc cho pipeline tương lai:
 | Baseline MRI lookback window | `PENDING TEAM APPROVAL` | Xác nhận cửa sổ 90 ngày trước baseline đến hết ngày baseline; số liệu audit hiện tại được tính theo cửa sổ này |
 | MRI tie-break baseline | `APPLIED — WORKING PROJECT DECISION` | Manifest v2 chọn candidate −48 ngày thay −50 ngày; không tuyên bố có phê duyệt nhóm riêng |
 | Survival participant split | `PENDING TEAM APPROVAL` | Tạo manifest cố định và dùng chung giữa CNN + DeepSurv và các comparator |
-| CNN encoder/checkpoint | `PENDING` | MedicalNet 3D ResNet-18 là ứng viên; repo chưa có encoder/checkpoint để xác minh kiến trúc và preprocessing |
-| CNN + DeepSurv cohort input | `PENDING` | 150 NIfTI đã validation; crosswalk/outcome audit từng khớp trong bộ nhớ nhưng chưa có joined cohort output, image loader hoặc tensor pipeline |
+| CNN encoder/checkpoint | `PARTIALLY_READY` | Mã nguồn `MedicalNet/` đặt tại thư mục gốc repo; metadata/SHA-256 checkpoint `resnet_18_23dataset.pth` (local-only tại `results/pretrained_weights/`) ghi trong `assets/public/pretrained/README.md` và `configs/preprocessing_config.json`; cần xác minh thêm nguồn tiền xử lý MRI ở mức source code (`NOT_VERIFIED` trong audit) |
+| CNN + DeepSurv / Cox cohort input & 5-fold CV | `PARTIALLY_READY` | Artifact handover 149 người (38 AD events) và kết quả 5-fold CV đóng băng nằm tại `data/handover/colab_v1/` và `docs/audits/colab_5fold/` (`PASS_WITH_CAVEATS`); giá trị gia tăng của MRI chưa được chứng minh và pipeline đầu-cuối cục bộ chưa gộp vào `deepsurv_mlp/` |
 | Longitudinal/time-dependent survival | `NOT IMPLEMENTED` | Chưa có feature table lặp theo thời gian hoặc mô hình chuyên dụng |
 | Số event trong subset MRI baseline | `DATA_AVAILABLE` | 38 AD trong 150 người; hạn chế quy mô cho mô hình phức tạp và cần đánh giá sự kiện theo split |
 | MRI follow-up | `PARTIALLY_READY` | Lịch chụp không đều, thiếu ảnh theo thời gian; availability có thể informative |
@@ -265,7 +265,15 @@ Các nguyên tắc cho pipeline tương lai:
 
 | File/thư mục | Vai trò | Trạng thái |
 |---|---|---|
-| [`README.md`](../README.md) | Export cohort, trạng thái dữ liệu và hướng nghiên cứu CNN + DeepSurv; liên kết tới tài liệu canonical này | `IMPLEMENTED` reference |
+| [`README.md`](../README.md) | Tổng quan cấu trúc repo, export cohort, trạng thái dữ liệu và hướng nghiên cứu MedicalNet + DeepSurv/Cox; liên kết tới tài liệu canonical này | `IMPLEMENTED` reference |
+| [`MedicalNet/`](../MedicalNet/) | Mã nguồn upstream `Tencent/MedicalNet` 3D ResNet (commit `20f76aaab5cac8056eaf50b79ed97c09dbfbd3bd`) đặt tại thư mục gốc repo | `IMPLEMENTED` upstream source |
+| [`notebooks/colab_pipeline/original_colab_notebook.ipynb`](../notebooks/colab_pipeline/original_colab_notebook.ipynb) | Notebook Colab gốc (44 cells, đã xóa outputs) chứa toàn bộ pipeline tiền xử lý MRI, trích xuất MedicalNet, 5-fold CV, audit và handover | `IMPLEMENTED` provenance source |
+| [`scripts/`](../scripts/) | Khung thư mục cho các script theo giai đoạn (`preprocessing/`, `cohort/`, `feature_extraction/`, `modeling/`, `diagnostics/`, `handover/` — hiện mới tạo cấu trúc thư mục) | `PENDING` scaffold |
+| [`assets/public/`](../assets/public/README.md), [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md) | Template MNI152, SynthStrip assets, SHA256SUMS và thông tin checkpoint MedicalNet local-only (`results/pretrained_weights/resnet_18_23dataset.pth`) | `DATA_AVAILABLE` |
+| [`configs/preprocessing_config.json`](../configs/preprocessing_config.json) | Cấu hình chuẩn hóa không gian MNI152, crop ứng viên, chuẩn hóa cường độ và metadata MedicalNet / SynthStrip | `DATA_AVAILABLE` |
+| [`data/handover/colab_v1/`](../data/handover/colab_v1/DATA_CATALOG.md) | Artifact MRI đã xử lý, masks, embedding MedicalNet 512 chiều và bảng nối 149 người từ Colab handover | `DATA_AVAILABLE`, restricted ADNI derivatives |
+| [`docs/audits/colab_5fold/`](audits/colab_5fold/) | Kết quả đóng băng 5-fold CV (`RESULTS_SUMMARY.md`), kiểm toán nhất quán khoa học (`FINAL_SCIENTIFIC_CONSISTENCY_AUDIT.md`) và bản thảo kết quả | `TESTED` (`PASS_WITH_CAVEATS`) |
+| [`scientific_report/`](../scientific_report/) | Khung báo cáo LaTeX (`main.tex`), bảng tổng hợp CV, biểu đồ và bản thảo tiếng Việt | `PARTIALLY_READY` |
 | [`deepsurv_mlp/build_cohort.py`](../deepsurv_mlp/build_cohort.py) | Baseline, follow-up, event/censor, feature và survival output; cohort export `29Nov2026` đã validation `PASS` | `IMPLEMENTED`, output local-only |
 | [`deepsurv_mlp/deepsurv.py`](../deepsurv_mlp/deepsurv.py), [`deepsurv_mlp/run_experiment.py`](../deepsurv_mlp/run_experiment.py) | Clinical-vector DeepSurv và Cox tuyến tính prototype; không nhận ảnh MRI | `IMPLEMENTED`, chưa đánh giá trên ADNI thật |
 | [`deepsurv_mlp/preprocessing.py`](../deepsurv_mlp/preprocessing.py) | Split manifest patient-level và imputation/scaling helper | `IMPLEMENTED` |

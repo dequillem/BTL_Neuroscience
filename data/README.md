@@ -4,7 +4,7 @@
 
 This directory contains ADNI clinical exports, MRI metadata, participant-level manifests, raw imaging and converted volumes. Local availability does not imply permission to redistribute. Treat all participant-linked content as restricted and keep it out of public Git.
 
-The current research direction is a baseline 3D CNN encoder + DeepSurv model. MedicalNet 3D ResNet-18 is an encoder candidate, not a confirmed implementation; no MedicalNet checkpoint, CNN image pipeline or persisted 150-person MRI/clinical cohort output is present.
+The current research direction is a baseline 3D CNN encoder (`MedicalNet` 3D ResNet-18, source located at the repository root [`MedicalNet/`](../MedicalNet/)) combined with DeepSurv / Cox survival modeling. The pretrained MedicalNet checkpoint (`resnet_18_23dataset.pth`, `125.88 MiB`) is kept local-only under ignored `results/pretrained_weights/` (see [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md) and [`configs/preprocessing_config.json`](../configs/preprocessing_config.json)). Colab handover derivatives for the 149-subject MRI-matched modeling subset (cropped MRI volumes, SynthStrip brain masks, 512-d MedicalNet embeddings and merged cohort tables) are stored under [`handover/colab_v1/`](handover/colab_v1/DATA_CATALOG.md), while a standalone end-to-end local NIfTI-to-MedicalNet pipeline is not yet integrated into `deepsurv_mlp/`.
 
 The current data layout was reorganized by domain and lifecycle. The migration preserved source filenames and file contents, except that a new versioned conversion-manifest copy was created with corrected output paths. The original conversion manifest and all selection/source manifests remain unchanged.
 
@@ -24,6 +24,7 @@ Counts are aggregate and do not expose participant, image or series identifiers.
 | `manifests/mri/cohort/` | 2 cohort/image manifests. |
 | `manifests/mri/baseline/` | 8 candidate, selected, download, conversion and audit manifests, including the path-corrected conversion-manifest v2. |
 | `processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1/` | 150 validated `.nii.gz` volumes and 150 JSON sidecars. |
+| `handover/colab_v1/` | Colab handover derivatives for the 149-subject MRI-matched cohort (cropped MRI volumes, brain masks, 512-d MedicalNet embeddings, derived metadata and merged cohort tables; see [`handover/colab_v1/DATA_CATALOG.md`](handover/colab_v1/DATA_CATALOG.md)). |
 | `interim/`, `processed/clinical/`, `processed/mri/features/`, `processed/multimodal/` | Created for the agreed lifecycle structure; currently contain no data files. |
 
 The complete `data/` tree contains 28,799 files including this README. No MRI biomarker table or model-ready clinical/multimodal dataset is currently stored here.
@@ -58,6 +59,8 @@ data/
 |-- interim/
 |   |-- clinical/
 |   `-- mri/
+|-- handover/
+|   `-- colab_v1/
 `-- processed/
     |-- clinical/
     |-- mri/
@@ -77,7 +80,7 @@ Batch boundaries and the original DICOM folder hierarchy are preserved beneath t
 | MRI metadata/QC and clinical cohort -> baseline manifests | The candidate, selected and download manifests are retained as separate artifacts. No source generator for the original selection manifests is versioned; do not treat them as reproducible outputs of the current code. |
 | Extracted DICOM -> NIfTI and JSON | The 150 selected series were converted with `dcm2niix v1.0.20261029`; all 150 volumes and sidecars passed the recorded technical validation, including all 8 enhanced multi-frame volumes. Three non-fatal Patient Position warnings remain recorded. |
 | Baseline clinical cohort -> MRI linkage | A prior audit matched the 150 MRI participants to clinical baseline, duration and event in memory; no joined participant-level output was persisted. The full clinical export is now available under `results/cohort/`, but the 150-MRI joined output remains uncreated. |
-| NIfTI -> CNN encoder -> DeepSurv | Not implemented. No image loader/tensor preprocessing, CNN encoder/checkpoint, CNN–DeepSurv integration or trained model is present. MRI numerical ROI features are not a prerequisite for this primary image-encoder direction. |
+| NIfTI -> CNN encoder -> DeepSurv / Cox | Partially available via Colab handover artifacts. Upstream MedicalNet source resides at root [`MedicalNet/`](../MedicalNet/) and local-only checkpoint metadata is documented in [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md). Preprocessed volumes, masks, 512-d embeddings and merged 149-subject cohort artifacts are under `data/handover/colab_v1/`, with 5-fold CV audit summaries in [`docs/audits/colab_5fold/`](../docs/audits/colab_5fold/) (`PASS_WITH_CAVEATS`). However, end-to-end local NIfTI preprocessing/extraction code is not yet integrated into `deepsurv_mlp/` and full source-level preprocessing verification remains `NOT_VERIFIED`. |
 
 The selected baseline manifest v2 remains unchanged; its recorded SHA-256 is `ac3522d00b64f2f75f93a3e36421b72cb32d222af8288149068653bfcee1d2b0`. The original conversion manifest is preserved. Its versioned v2 copy adds a schema-version field and updates only the NIfTI/JSON paths to the migrated location.
 
