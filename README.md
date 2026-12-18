@@ -2,6 +2,22 @@
 
 Thiết kế, trạng thái và các quyết định phương pháp Survival Analysis được tổng hợp tại [`docs/SURVIVAL_ANALYSIS_DESIGN.md`](docs/SURVIVAL_ANALYSIS_DESIGN.md).
 
+## Cấu trúc thư mục chính
+
+| Thư mục / tệp | Vai trò |
+|---|---|
+| [`MedicalNet/`](MedicalNet/) | Mã nguồn upstream `Tencent/MedicalNet` (3D ResNet-18 encoder cho MRI T1w; commit `20f76aaab5cac8056eaf50b79ed97c09dbfbd3bd`). |
+| [`notebooks/`](notebooks/colab_pipeline/original_colab_notebook.ipynb) | Notebook Colab gốc của toàn bộ pipeline MRI + 5-fold survival (`notebooks/colab_pipeline/original_colab_notebook.ipynb`, đã xóa outputs để gọn repo). |
+| [`scripts/`](scripts/) | Khung thư mục cho các script tách sạch theo giai đoạn (`preprocessing/`, `cohort/`, `feature_extraction/`, `modeling/`, `diagnostics/`, `handover/` — hiện mới tạo cấu trúc thư mục). |
+| [`assets/public/`](assets/public/README.md) | Template `MNI152NLin2009cSym`, SynthStrip (`mri_synthstrip`, `synthstrip.1.pt`), manifests, `SHA256SUMS.txt` và hướng dẫn checkpoint MedicalNet local tại [`assets/public/pretrained/README.md`](assets/public/pretrained/README.md). |
+| [`configs/preprocessing_config.json`](configs/preprocessing_config.json) | Cấu hình chuẩn hóa không gian, crop ứng viên, chuẩn hóa cường độ và metadata MedicalNet / SynthStrip. |
+| [`deepsurv_mlp/`](deepsurv_mlp/README.md) | Exporter cohort ADNI (`build_cohort.py`), prototype DeepSurv/Cox cho clinical vectors (`deepsurv.py`, `run_experiment.py`) và classifier baseline 24 tháng (`run_baselines.py`). |
+| [`ml_classification/`](ml_classification/README.md) | Nhánh phân loại 12/24/36 tháng (Logistic Regression, Random Forest, MLP). |
+| [`data/`](data/README.md) | Dữ liệu ADNI cục bộ, manifest MRI, NIfTI và artifact handover từ Colab (`data/handover/colab_v1/`). |
+| [`docs/`](docs/SURVIVAL_ANALYSIS_DESIGN.md) | Tài liệu thiết kế chuẩn, báo cáo migration/bảo vệ dữ liệu và audit 5-fold CV (`docs/audits/colab_5fold/`). |
+| [`scientific_report/`](scientific_report/) | Khung báo cáo LaTeX (`main.tex`), bảng tổng hợp 5-fold CV, hình minh họa và bản thảo tiếng Việt. |
+| [`tests/`](tests/) | Unit tests cho cohort builder, preprocessing, datasets và classification baselines. |
+
 ## Tạo cohort và nhãn Tier A
 
 Chạy từ thư mục gốc của repo với các bảng `DXSUM`, `PTDEMOG`, `MMSE`, `ADAS` và `FAQ` trong `data/raw/clinical/`.
@@ -34,11 +50,13 @@ python3 deepsurv_mlp/run_baselines.py
 
 Cả hai mô hình điền trung vị và thêm cột chỉ báo thiếu dựa trên train. Logistic Regression chuẩn hóa đầu vào. Chương trình chọn `C` của Logistic Regression và `min_samples_leaf` của Random Forest (300 cây) theo Average Precision trên validation. Ngưỡng phân loại tối đa hóa sensitivity + specificity − 1 trên validation. Khi chạy thành công, kết quả được ghi vào `results/baselines/classification_24m/metrics.csv`; output này hiện chưa tồn tại và lệnh còn cần split file ở trên.
 
-## Hướng nghiên cứu chính: CNN + DeepSurv
+## Hướng nghiên cứu chính: 3D CNN (MedicalNet) + DeepSurv / Cox
 
-Hướng nghiên cứu trọng tâm dùng một MRI T1w baseline làm đầu vào 3D CNN encoder, sau đó đưa embedding (và clinical features nếu thiết kế fusion được chốt) vào DeepSurv với Cox partial-likelihood loss. MedicalNet 3D ResNet-18 hiện là ứng viên encoder, chưa phải lựa chọn đã xác nhận.
+Hướng nghiên cứu trọng tâm dùng MRI T1w baseline làm đầu vào 3D CNN encoder (`MedicalNet` 3D ResNet-18 đóng băng, trích xuất embedding 512 chiều từ `layer4` + global average pooling), kết hợp với clinical features trong mô hình survival (Cox / DeepSurv với Cox partial-likelihood loss).
 
-CNN + DeepSurv chưa được triển khai. Repository hiện có DeepSurv nhận clinical feature vectors trong `deepsurv_mlp/`, nhưng chưa có CNN MRI encoder/MedicalNet checkpoint hay pipeline nối cohort 150 người với NIfTI. Audit trước đây đối chiếu mapping và outcome cho 150 người trong bộ nhớ; chưa có bảng joined cohort được lưu. Xem [`docs/SURVIVAL_ANALYSIS_DESIGN.md`](docs/SURVIVAL_ANALYSIS_DESIGN.md) để biết trạng thái và roadmap.
+- **Mã nguồn và checkpoint MedicalNet:** mã nguồn `Tencent/MedicalNet` được đặt trực tiếp tại thư mục gốc [`MedicalNet/`](MedicalNet/). File trọng số pretrained `resnet_18_23dataset.pth` (`125.88 MiB`) vượt giới hạn file Git chuẩn nên được lưu cục bộ (ignored bởi Git) tại `results/pretrained_weights/resnet_18_23dataset.pth` — xem chi tiết và SHA-256 tại [`assets/public/pretrained/README.md`](assets/public/pretrained/README.md) cùng [`configs/preprocessing_config.json`](configs/preprocessing_config.json).
+- **Trạng thái thí nghiệm 5-fold CV (Colab handover):** các artifact MRI đã xử lý, embedding 512 chiều và bảng nối cho 149 người (38 biến cố Alzheimer, 111 non-events) đã được đưa vào `data/handover/colab_v1/` (xem [`data/handover/colab_v1/DATA_CATALOG.md`](data/handover/colab_v1/DATA_CATALOG.md)). Kết quả đóng băng và kiểm toán khoa học (`PASS_WITH_CAVEATS`) nằm tại [`docs/audits/colab_5fold/derived/results_freeze_5fold/RESULTS_SUMMARY.md`](docs/audits/colab_5fold/derived/results_freeze_5fold/RESULTS_SUMMARY.md) và [`docs/audits/colab_5fold/derived/final_scientific_consistency_audit/FINAL_SCIENTIFIC_CONSISTENCY_AUDIT.md`](docs/audits/colab_5fold/derived/final_scientific_consistency_audit/FINAL_SCIENTIFIC_CONSISTENCY_AUDIT.md). Trong đánh giá thăm dò 5-fold CV, `Fused Cox` là ứng viên tạm thời theo validation C-index (`0.7595`; test mean C-index `0.8199 ± 0.0994`) so với `Clinical Cox` (`0.8186 ± 0.0740`) và `Fused DeepSurv` (`0.8197 ± 0.0979`), còn các mô hình MRI-only thấp hơn (`MRI Cox`: `0.5401`, `MRI DeepSurv`: `0.6010`); **giá trị dự đoán gia tăng của MRI chưa được chứng minh**.
+- **Phạm vi mã nguồn cục bộ trong `deepsurv_mlp/`:** module `deepsurv_mlp/` hiện triển khai DeepSurv/Cox nhận clinical feature vectors, chưa tích hợp trực tiếp pipeline đọc NIfTI và trích xuất `MedicalNet/` thành một script chạy đầu-cuối cục bộ. Xem [`docs/SURVIVAL_ANALYSIS_DESIGN.md`](docs/SURVIVAL_ANALYSIS_DESIGN.md) để biết chi tiết trạng thái và các hạn chế còn mở.
 
 Lệnh dưới đây chỉ chạy **clinical-vector DeepSurv prototype** để làm tham chiếu, không phải mô hình CNN + DeepSurv. Chạy sau khi đã tạo `results/cohort/adni_baseline.csv` tại môi trường dữ liệu được phê duyệt:
 
