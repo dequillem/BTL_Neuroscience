@@ -3,3 +3,4 @@ __pycache__/
 # Local/restricted ADNI data, including source, references, manifests and derivatives
 /data/raw/mri/*
 !/data/README.md
+/.venv/

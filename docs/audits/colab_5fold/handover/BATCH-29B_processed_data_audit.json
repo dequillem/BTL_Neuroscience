@@ -1,0 +1,298 @@
+{
+  "status": "PASS",
+  "inventory_total_files": 1717,
+  "processed_mri": {
+    "file_count": 298,
+    "shape_counts": {
+      "(165, 205, 175)": 298,
+      "(211, 256, 256)": 74,
+      "(196, 256, 256)": 56,
+      "(208, 240, 256)": 114,
+      "(176, 240, 256)": 52,
+      "(208, 256, 256)": 2
+    },
+    "nifti_shape_status": "PASS",
+    "nifti_read_errors": 0,
+    "nifti_spacing_counts": {
+      "(1.0, 1.0, 1.0)": 574,
+      "(1.2, 1.055, 1.055)": 22
+    },
+    "nifti_orientation_counts": {
+      "('R', 'A', 'S')": 596
+    },
+    "npy_shape_counts": {},
+    "npy_read_errors": 0,
+    "expected_fixed_crop_shape": [
+      165,
+      205,
+      175
+    ],
+    "expected_crop_nifti_count": 298,
+    "expected_crop_npy_count": 0,
+    "crop_status": "CROP_SHAPE_PRESENT_149_OR_MORE"
+  },
+  "brain_masks": {
+    "file_count": 298,
+    "nifti_shape_counts": {
+      "(165, 205, 175)": 149,
+      "(211, 256, 256)": 37,
+      "(196, 256, 256)": 28,
+      "(208, 240, 256)": 57,
+      "(176, 240, 256)": 26,
+      "(208, 256, 256)": 1
+    },
+    "npy_shape_counts": {}
+  },
+  "filename_role_counts": {
+    "synthstrip": 149,
+    "crop": 149,
+    "mask": 298
+  },
+  "extension_counts": {
+    "other_derived_artifacts": {
+      ".json": 302,
+      ".csv": 1
+    },
+    "processed_mri_candidates": {
+      ".nii.gz": 298
+    },
+    "embeddings_and_features": {
+      ".npy": 150,
+      ".csv": 2,
+      ".json": 1
+    },
+    "brain_masks": {
+      ".nii.gz": 298
+    },
+    "clinical_and_merged_data": {
+      ".csv": 2
+    },
+    "cv_model_runs": {
+      ".csv": 4,
+      ".json": 122,
+      ".npz": 90,
+      ".pt": 30
+    },
+    "scientific_reports_and_audits": {
+      ".md": 9,
+      ".json": 5,
+      ".csv": 4,
+      ".png": 2
+    },
+    "final_model_candidates": {
+      ".json": 6,
+      ".joblib": 2,
+      ".npz": 2,
+      ".pt": 2
+    },
+    "fold_preprocessing": {
+      ".json": 6,
+      ".npz": 5,
+      ".joblib": 5
+    },
+    "repository_support_files": {
+      "[no_extension]": 1,
+      ".csv": 1,
+      ".pdf": 1
+    },
+    "source_code_and_docs": {
+      ".py": 21,
+      ".md": 7,
+      ".txt": 1
+    },
+    "raw_inputs_excluded": {
+      ".md": 1,
+      ".csv": 33,
+      ".nii.gz": 150,
+      ".json": 150
+    },
+    "clinical_cohort": {
+      ".csv": 2,
+      ".json": 1
+    }
+  },
+  "directory_patterns": {
+    "processed_mri_candidates": [
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/cases/<ID>",
+        "file_count": 149
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/cases/<ID>/synthstrip",
+        "file_count": 149
+      }
+    ],
+    "embeddings_and_features": [
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/cases/<ID>",
+        "file_count": 149
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived",
+        "file_count": 4
+      }
+    ],
+    "brain_masks": [
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/cases/<ID>",
+        "file_count": 149
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/cases/<ID>/synthstrip",
+        "file_count": 149
+      }
+    ],
+    "cv_model_runs": [
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/model_runs_5fold",
+        "file_count": 6
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/fused/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/fused/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/clinical_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/clinical_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/mri_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_04/mri_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/fused/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/fused/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/clinical_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/clinical_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/mri_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_05/mri_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/fused/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/fused/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/clinical_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/clinical_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/mri_only/cox_linear",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_03/mri_only/deepsurv_mlp",
+        "file_count": 5
+      },
+      {
+        "directory_pattern": "model_runs_5fold/fold_02/fused/cox_linear",
+        "file_count": 5
+      }
+    ],
+    "final_model_candidates": [
+      {
+        "directory_pattern": "derived/final_model_candidates_149/clinical_only_cox/model_bundle",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "derived/final_model_candidates_149/fused_cox/model_bundle",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/final_model_candidates_149",
+        "file_count": 2
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/final_model_candidates_149/clinical_only_cox",
+        "file_count": 2
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/final_model_candidates_149/fused_cox",
+        "file_count": 2
+      }
+    ],
+    "fold_preprocessing": [
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold/fold_04",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold/fold_05",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold/fold_03",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold/fold_02",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold/fold_01",
+        "file_count": 3
+      },
+      {
+        "directory_pattern": "adni_mri_preprocessing_batch_v1/derived/fold_preprocessing_5fold",
+        "file_count": 1
+      }
+    ]
+  },
+  "size_distribution": {
+    "processed_mri_candidates": {
+      "file_count": 298,
+      "min_bytes": 1530932,
+      "median_bytes": 4905247,
+      "max_bytes": 7403763,
+      "total_gib": 1.2146
+    },
+    "brain_masks": {
+      "file_count": 298,
+      "min_bytes": 115319,
+      "median_bytes": 137934,
+      "max_bytes": 193214,
+      "total_gib": 0.0413
+    }
+  },
+  "safety": {
+    "participant_identifiers_in_report": false,
+    "original_files_modified": false,
+    "raw_files_copied": false,
+    "source_paths_exported": false
+  }
+}

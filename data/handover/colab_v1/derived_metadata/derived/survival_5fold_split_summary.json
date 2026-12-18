@@ -1,0 +1,117 @@
+{
+  "events": 38,
+  "folds": [
+    {
+      "fold": 1,
+      "partitions": {
+        "test": {
+          "events": 7,
+          "n": 30,
+          "non_events": 23
+        },
+        "train": {
+          "events": 23,
+          "n": 89,
+          "non_events": 66
+        },
+        "validation": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        }
+      }
+    },
+    {
+      "fold": 2,
+      "partitions": {
+        "test": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        },
+        "train": {
+          "events": 22,
+          "n": 89,
+          "non_events": 67
+        },
+        "validation": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        }
+      }
+    },
+    {
+      "fold": 3,
+      "partitions": {
+        "test": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        },
+        "train": {
+          "events": 22,
+          "n": 89,
+          "non_events": 67
+        },
+        "validation": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        }
+      }
+    },
+    {
+      "fold": 4,
+      "partitions": {
+        "test": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        },
+        "train": {
+          "events": 22,
+          "n": 89,
+          "non_events": 67
+        },
+        "validation": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        }
+      }
+    },
+    {
+      "fold": 5,
+      "partitions": {
+        "test": {
+          "events": 7,
+          "n": 29,
+          "non_events": 22
+        },
+        "train": {
+          "events": 23,
+          "n": 90,
+          "non_events": 67
+        },
+        "validation": {
+          "events": 8,
+          "n": 30,
+          "non_events": 22
+        }
+      }
+    }
+  ],
+  "method": "StratifiedKFold + stratified inner validation",
+  "n_splits": 5,
+  "nominal_proportions": {
+    "test": 0.2,
+    "train": 0.6,
+    "validation": 0.2
+  },
+  "non_events": 111,
+  "patients": 149,
+  "seed": 20261218,
+  "status": "PASS",
+  "test_predictions_per_patient": 1
+}

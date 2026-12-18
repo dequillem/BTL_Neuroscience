@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "revision": "V2",
+  "inputs": {
+    "results_freeze_json_sha256": "5335ae9f5ea5ec5e5b3dc501c56ce971ecbcdda4ef9d19c78d8eec53d7632c9e",
+    "test_summary_sha256": "1db4a742f0df0c9b27b21401cf7ed07f1af5f31d31bbab585bac7d43dbe06ef2",
+    "validation_summary_sha256": "3773c4a10bfb1e2a0fe45806e95f0676647494a63ba6ceca8c2d4b419ae8932e",
+    "paired_comparisons_sha256": "84e2f44c23b76c0cb600031fb83799c7ce48db6f8ca9f5c7aea22e6930462d2d",
+    "cv_integrity_audit_sha256": "116f7472fa4e9fb629a44f4c54a366e5370169e631e8fb4ba942ed7a1bcc5e44",
+    "previous_draft_sha256": "15e1f1f08c13fe424509f4be08f057e063c69f301f6a032bb455bd620477ecd8",
+    "previous_captions_sha256": "e2e7d7b784b8a6a457a17582986d69482f19697525848fd580eb31ac2bcef13c"
+  },
+  "audit_facts": {
+    "within_fold_split_integrity": "PASS",
+    "each_subject_tested_exactly_once": true,
+    "crossfold_test_validation_subjects": 102,
+    "preprocessing_fit_count_status": "PASS",
+    "preprocessing_source_code_status": "NOT_VERIFIED",
+    "batch24_provenance": "PASS"
+  },
+  "frozen_metrics_modified": false,
+  "model_training_performed": false,
+  "original_cv_outputs_modified": false,
+  "original_v1_drafts_modified": false,
+  "participant_identifiers_printed": false
+}

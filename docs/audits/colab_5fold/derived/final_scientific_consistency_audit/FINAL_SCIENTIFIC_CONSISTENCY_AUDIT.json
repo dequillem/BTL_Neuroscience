@@ -1,0 +1,299 @@
+{
+  "status": "PASS_WITH_CAVEATS",
+  "scope": "Final scientific consistency audit of cohort, endpoint, MRI/embedding artifacts, model configurations, cross-validation and Results/Discussion.",
+  "checks": {
+    "clinical_cohort": "PASS",
+    "MRI_matched_cohort": "PASS",
+    "binary_24m_cohort": "PASS",
+    "embedding_matrix": "PASS",
+    "embedding_feature_table": "PASS",
+    "clinical_builder_source": "PARTIAL_SOURCE_REFERENCE_CHECK",
+    "fused_model_config": "PASS",
+    "clinical_model_config": "PASS",
+    "cross_validation_integrity": "PASS",
+    "frozen_model_results": "PASS",
+    "discussion_v2_1": "PASS"
+  },
+  "clinical_cohort": {
+    "status": "PASS",
+    "rows": 1154,
+    "AD_events": 403,
+    "event_zero_rows": 751,
+    "other_event_codes": 0,
+    "outcome_type_available": true,
+    "outcome_type_counts": {
+      "last_followup": 732,
+      "alzheimer": 403,
+      "other_dementia": 19
+    },
+    "time_column_available": true,
+    "checks": {
+      "rows_1154": true,
+      "AD_events_403": true,
+      "non_AD_endpoint_rows_751": true,
+      "other_dementia_19": true,
+      "last_followup_732": true,
+      "time_column_present": true
+    }
+  },
+  "MRI_matched_cohort": {
+    "status": "PASS",
+    "rows": 149,
+    "AD_events": 38,
+    "event_zero_rows": 111,
+    "outcome_type_available": true,
+    "outcome_type_counts": {
+      "last_followup": 109,
+      "alzheimer": 38,
+      "other_dementia": 2
+    },
+    "time_column_available": true,
+    "checks": {
+      "rows_149": true,
+      "AD_events_38": true,
+      "non_AD_rows_111": true,
+      "other_dementia_2": true,
+      "last_followup_109": true,
+      "time_column_present": true
+    }
+  },
+  "binary_24m_cohort": {
+    "status": "PASS",
+    "rows": 900,
+    "positive": 198,
+    "negative": 702,
+    "label_column_available": true
+  },
+  "embedding_matrix": {
+    "status": "PASS",
+    "shape": [
+      149,
+      512
+    ],
+    "dtype": "float32",
+    "all_finite": true
+  },
+  "embedding_feature_table": {
+    "status": "PASS",
+    "rows": 149,
+    "columns": 519
+  },
+  "PCA_transform_manifest": {
+    "status": "PRESENT_SCHEMA_REQUIRES_REVIEW",
+    "sha256": "b645c2baff7d3fae8b93912bc0332d17c3e3d01e4c9295dbe0094c6b9bcf7eab",
+    "top_level_type": "dict",
+    "top_level_keys": [
+      "base_eigenvector_sign_convention",
+      "candidate",
+      "coordinate_system",
+      "covariance",
+      "handedness_policy",
+      "record_count",
+      "records",
+      "rotation_determinant_required",
+      "status"
+    ]
+  },
+  "MRI_preprocessing_traceability": {
+    "pca_transform_manifest_present": true,
+    "embedding_matrix_shape_verified": true,
+    "embedding_feature_csv_149_rows": true,
+    "full_preprocessing_source_semantics": "NOT_VERIFIED",
+    "note": "The saved PCA manifest and embedding matrix support artifact traceability. They do not independently reconstruct all MRI preprocessing operations, interpolation choices, mask handling, Z-score settings, or MedicalNet checkpoint provenance."
+  },
+  "clinical_cohort_builder_source": {
+    "status": "PARTIAL_SOURCE_REFERENCE_CHECK",
+    "sha256": "f80ca42dcf0256a895462b53325fc1272cc8558144cc2ae8ad1f53c9213219e4",
+    "source_checks": {
+      "DXSUM": true,
+      "PTDEMOG": true,
+      "DXAD": true,
+      "DXDDUE": true,
+      "DXOTHDEM": true,
+      "DIAGNOSIS": true,
+      "EXAMDATE": true,
+      "outcome_type": false
+    },
+    "note": "This is a static source-reference check, not a full semantic proof of endpoint implementation."
+  },
+  "final_model_configurations": {
+    "fused_cox": {
+      "directory_exists": true,
+      "config_exists": true,
+      "expected_input_dim": 14,
+      "status": "PASS",
+      "observed_input_dim": 14,
+      "config_sha256": "957ade36d738881f0f6d7b4124fdf18a2476b1fb5e974414f73e87bc81592232"
+    },
+    "clinical_only_cox": {
+      "directory_exists": true,
+      "config_exists": true,
+      "expected_input_dim": 9,
+      "status": "PASS",
+      "observed_input_dim": 9,
+      "config_sha256": "5e218d3e451e8a668fce9826452973daa64c51c1ffa3ac725830d2eaf565bb75"
+    }
+  },
+  "cross_validation": {
+    "status": "PASS_WITH_SELECTION_CAVEAT",
+    "within_fold_integrity": "PASS",
+    "same_149_subject_universe": true,
+    "test_once": true,
+    "crossfold_test_validation_subjects": 102,
+    "preprocessing_fit_count_status": "PASS",
+    "preprocessing_source_audit_status": "NOT_VERIFIED",
+    "selection_independence": "NOT_FULLY_INDEPENDENT_FOR_GLOBAL_SELECTION",
+    "sha256": "116f7472fa4e9fb629a44f4c54a366e5370169e631e8fb4ba942ed7a1bcc5e44"
+  },
+  "frozen_model_results": {
+    "status": "PASS",
+    "fused_cox_mean_test_cindex": 0.819948,
+    "clinical_cox_mean_test_cindex": 0.81865,
+    "fused_minus_clinical": 0.001298,
+    "fused_cox_mean_validation_cindex": 0.759455,
+    "validation_leader": "Fused Cox",
+    "mri_incremental_value": "NOT_ESTABLISHED",
+    "checks": {
+      "fused_cox_test_matches_freeze": true,
+      "clinical_cox_test_matches_freeze": true,
+      "fused_validation_matches_freeze": true,
+      "paired_cox_row_exists": true,
+      "paired_deepsurv_row_exists": true,
+      "six_models": true,
+      "six_validation_rows": true,
+      "four_paired_comparisons": true,
+      "thirty_runs": true,
+      "894_oof_predictions": true
+    }
+  },
+  "discussion_v2_1": {
+    "status": "PASS",
+    "checks": {
+      "149_subjects_mentioned": true,
+      "38_events_mentioned": true,
+      "crossfold_overlap_102_mentioned": true,
+      "within_fold_integrity_distinguished": true,
+      "preprocessing_source_uncertainty_mentioned": true,
+      "nested_CV_recommendation_mentioned": true,
+      "MRI_value_not_established_mentioned": true,
+      "full_refit_not_independent_mentioned": true,
+      "figure_selection_caveat_mentioned": true
+    },
+    "draft_sha256": "d3771a136c3822a5f02dd1283200d90bc1b3c9d5d4197b4c8e1695dfaa19324c",
+    "captions_sha256": "7e0f1fa694f4e2de4cfdd43e1a0e37a50ec58061ab86ba3b86423ca644a93444"
+  },
+  "hard_failures": [],
+  "not_verified": [
+    "clinical_builder_source"
+  ],
+  "scientific_caveats": [
+    "MRI incremental predictive value is not established.",
+    "The MRI-matched subset has 149 subjects and 38 Alzheimer events.",
+    "102 subjects appear as test in one fold and validation in another fold; global validation-based model selection is not fully independent of the aggregate test results.",
+    "Serialized preprocessing estimator sample counts match the fold training sizes, but preprocessing source-code identity-level fit audit remains NOT_VERIFIED.",
+    "The full-data refit has no independent test.",
+    "Other dementia is retained as a separate outcome category and treated as censoring for the AD endpoint; this is not a Fine-Gray competing-risks analysis."
+  ],
+  "artifact_inventory": {
+    "clinical_baseline": {
+      "exists": true,
+      "filename": "adni_baseline.csv",
+      "size_bytes": 67083,
+      "sha256": "f1e70898db9683943408219c20a05b325bb23bb3aa3b47590fa6d9f0dd6d69d2"
+    },
+    "clinical_24m": {
+      "exists": true,
+      "filename": "adni_24m.csv",
+      "size_bytes": 30118,
+      "sha256": "18eeace1c37a31e416257ef264ca884a3951481c6400deaab2b53418a28fb109"
+    },
+    "clinical_summary": {
+      "exists": true,
+      "filename": "cohort_summary.json",
+      "size_bytes": 846,
+      "sha256": "97c8cfc68a15eac5824291bf6f2048b95a78e8dbb4e1d81179d98eab9a48174c"
+    },
+    "MRI_survival_merged": {
+      "exists": true,
+      "filename": "adni_mci_survival_mri_merged.csv",
+      "size_bytes": 1453571,
+      "sha256": "f9b02f09f5f7af0d16ac5fbb53c5c4296b69fa9ba9cdd3384ed01003d0366e1b"
+    },
+    "MRI_24m_merged": {
+      "exists": true,
+      "filename": "adni_mci_24m_mri_merged.csv",
+      "size_bytes": 1246810,
+      "sha256": "7f61877f9a737cd9b7f7c025665d17c0a44006f26c5ba2fc6c7524836f162939"
+    },
+    "embedding_matrix": {
+      "exists": true,
+      "filename": "embedding_matrix_149.npy",
+      "size_bytes": 305280,
+      "sha256": "148c927d3db525dafd49dcfc2f091a3a4e4314d800d0cae19f76649d84bfc1b3"
+    },
+    "embedding_features": {
+      "exists": true,
+      "filename": "embedding_features_149.csv",
+      "size_bytes": 1501453,
+      "sha256": "4b8bcf75266cb3b2bc0826afe49197fb41f6658de896e14025de42fa689f1cc1"
+    },
+    "PCA_transform_manifest": {
+      "exists": true,
+      "filename": "pca_transform_manifest_149.json",
+      "size_bytes": 421185,
+      "sha256": "b645c2baff7d3fae8b93912bc0332d17c3e3d01e4c9295dbe0094c6b9bcf7eab"
+    },
+    "MRI_join_audit": {
+      "exists": true,
+      "filename": "mri_survival_join_audit.json",
+      "size_bytes": 1086,
+      "sha256": "2dc36a5c9b9b6d73b0ab5c4700d42c00884818c82992aca8811538054144abcf"
+    },
+    "freeze_json": {
+      "exists": true,
+      "filename": "results_freeze.json",
+      "size_bytes": 1239,
+      "sha256": "5335ae9f5ea5ec5e5b3dc501c56ce971ecbcdda4ef9d19c78d8eec53d7632c9e"
+    },
+    "CV_integrity_json": {
+      "exists": true,
+      "filename": "cv_integrity_audit.json",
+      "size_bytes": 10712,
+      "sha256": "116f7472fa4e9fb629a44f4c54a366e5370169e631e8fb4ba942ed7a1bcc5e44"
+    },
+    "V2_discussion": {
+      "exists": true,
+      "filename": "RESULTS_DISCUSSION_DRAFT_VI.md",
+      "size_bytes": 9814,
+      "sha256": "d3771a136c3822a5f02dd1283200d90bc1b3c9d5d4197b4c8e1695dfaa19324c"
+    },
+    "V2_captions": {
+      "exists": true,
+      "filename": "FIGURE_CAPTIONS_VI.md",
+      "size_bytes": 1686,
+      "sha256": "7e0f1fa694f4e2de4cfdd43e1a0e37a50ec58061ab86ba3b86423ca644a93444"
+    },
+    "V2_provenance": {
+      "exists": true,
+      "filename": "REVISION_PROVENANCE.json",
+      "size_bytes": 1209,
+      "sha256": "fb4d6061e2ca4c7e0e3a1a74bcdd1ca37030fa5302e5f3b8c499951fd49cd9f1"
+    },
+    "cohort_builder_source": {
+      "exists": true,
+      "filename": "build_cohort.py",
+      "size_bytes": 9450,
+      "sha256": "f80ca42dcf0256a895462b53325fc1272cc8558144cc2ae8ad1f53c9213219e4"
+    }
+  },
+  "non_mutation": {
+    "model_training_performed": false,
+    "clinical_cohort_modified": false,
+    "MRI_preprocessing_outputs_modified": false,
+    "embedding_outputs_modified": false,
+    "CV_results_modified": false,
+    "old_drafts_modified": false,
+    "participant_identifiers_printed": false,
+    "participant_identifiers_exported": false
+  }
+}

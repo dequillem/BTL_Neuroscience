@@ -1,0 +1,426 @@
+{
+  "status": "PASS_WITH_SELECTION_CAVEAT",
+  "expected_subjects": 149,
+  "expected_folds": 5,
+  "split_artifact_discovery": {
+    "fold_directories_found": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "split_manifest_used": null,
+    "fold_load_status": {
+      "1": {
+        "status": "PASS",
+        "role_status": {
+          "train": "PASS",
+          "val": "PASS",
+          "test": "PASS"
+        }
+      },
+      "2": {
+        "status": "PASS",
+        "role_status": {
+          "train": "PASS",
+          "val": "PASS",
+          "test": "PASS"
+        }
+      },
+      "3": {
+        "status": "PASS",
+        "role_status": {
+          "train": "PASS",
+          "val": "PASS",
+          "test": "PASS"
+        }
+      },
+      "4": {
+        "status": "PASS",
+        "role_status": {
+          "train": "PASS",
+          "val": "PASS",
+          "test": "PASS"
+        }
+      },
+      "5": {
+        "status": "PASS",
+        "role_status": {
+          "train": "PASS",
+          "val": "PASS",
+          "test": "PASS"
+        }
+      }
+    }
+  },
+  "within_fold_integrity": {
+    "status": "PASS",
+    "same_149_subject_universe_all_folds": true,
+    "per_fold": {
+      "1": {
+        "train_n": 89,
+        "validation_n": 30,
+        "test_n": 30,
+        "union_n": 149,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "pairwise_disjoint": true,
+        "coverage_149": true,
+        "status": "PASS"
+      },
+      "2": {
+        "train_n": 89,
+        "validation_n": 30,
+        "test_n": 30,
+        "union_n": 149,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "pairwise_disjoint": true,
+        "coverage_149": true,
+        "status": "PASS"
+      },
+      "3": {
+        "train_n": 89,
+        "validation_n": 30,
+        "test_n": 30,
+        "union_n": 149,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "pairwise_disjoint": true,
+        "coverage_149": true,
+        "status": "PASS"
+      },
+      "4": {
+        "train_n": 89,
+        "validation_n": 30,
+        "test_n": 30,
+        "union_n": 149,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "pairwise_disjoint": true,
+        "coverage_149": true,
+        "status": "PASS"
+      },
+      "5": {
+        "train_n": 90,
+        "validation_n": 30,
+        "test_n": 29,
+        "union_n": 149,
+        "train_validation_overlap": 0,
+        "train_test_overlap": 0,
+        "validation_test_overlap": 0,
+        "pairwise_disjoint": true,
+        "coverage_149": true,
+        "status": "PASS"
+      }
+    }
+  },
+  "crossfold_role_integrity": {
+    "status": "PASS",
+    "each_subject_tested_exactly_once": true,
+    "test_union_n": 149,
+    "validation_union_n": 102,
+    "validation_appearances_min": 1,
+    "validation_appearances_max": 4,
+    "crossfold_test_validation_subjects": 102,
+    "crossfold_test_validation_pairs": 150,
+    "test_fold_by_validation_fold_overlap_matrix": {
+      "1": {
+        "1": 0,
+        "2": 9,
+        "3": 5,
+        "4": 11,
+        "5": 4
+      },
+      "2": {
+        "1": 5,
+        "2": 0,
+        "3": 7,
+        "4": 6,
+        "5": 12
+      },
+      "3": {
+        "1": 11,
+        "2": 8,
+        "3": 0,
+        "4": 6,
+        "5": 8
+      },
+      "4": {
+        "1": 7,
+        "2": 7,
+        "3": 6,
+        "4": 0,
+        "5": 6
+      },
+      "5": {
+        "1": 7,
+        "2": 6,
+        "3": 12,
+        "4": 7,
+        "5": 0
+      }
+    }
+  },
+  "preprocessing_fit_scope": {
+    "status": "PASS",
+    "source_code_status": "NOT_VERIFIED",
+    "fit_calls_detected": 5,
+    "fit_calls_with_explicit_train_arguments": 0,
+    "serialized_fit_count_status": "PASS",
+    "serialized_fit_count_checks": [
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 4,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 4,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 4,
+        "estimator": "PCA",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 4,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 5,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          90
+        ],
+        "expected_train_n": 90,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 5,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          90
+        ],
+        "expected_train_n": 90,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 5,
+        "estimator": "PCA",
+        "observed_sample_counts": [
+          90
+        ],
+        "expected_train_n": 90,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 5,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          90
+        ],
+        "expected_train_n": 90,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 3,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 3,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 3,
+        "estimator": "PCA",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 3,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 2,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 2,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 2,
+        "estimator": "PCA",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 2,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 1,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 1,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 1,
+        "estimator": "PCA",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      },
+      {
+        "artifact": "preprocessors.joblib",
+        "fold": 1,
+        "estimator": "StandardScaler",
+        "observed_sample_counts": [
+          89
+        ],
+        "expected_train_n": 89,
+        "sample_count_matches_train": true
+      }
+    ],
+    "source_functions_inspected": [
+      "BATCH20_ARRAY_PATH",
+      "BATCH20_BUILD_FOLD",
+      "BATCH20_FOLD_PARTITIONS",
+      "BATCH20_GET_PARTITIONS",
+      "BATCH20_NUMERIC_MATRIX",
+      "BATCH20_REQUIRED_ARRAYS",
+      "BATCH20_TARGETS",
+      "BATCH20_TRANSFORM_PARTITION",
+      "BATCH20_VALIDATE_EXISTING_FOLD",
+      "BATCH20_VALIDATE_FOLD"
+    ]
+  },
+  "model_selection_independence": {
+    "status": "NOT_FULLY_INDEPENDENT_FOR_GLOBAL_SELECTION",
+    "explanation": "Within each fold, test is separate from that fold's train and validation sets. However, some participants in a fold's test set also appear in validation sets of other folds. Therefore, choosing one global model from the mean validation score across all folds means the selected model's aggregate test result is not fully independent of all validation-based selection."
+  },
+  "batch24_provenance": {
+    "status": "PASS",
+    "source_hash_checks": {
+      "model_performance_audit.json": {
+        "exists": true,
+        "hash_matches": true,
+        "expected_size_bytes": 11700,
+        "actual_size_bytes": 11700
+      },
+      "paired_model_comparisons.csv": {
+        "exists": true,
+        "hash_matches": true,
+        "expected_size_bytes": 399,
+        "actual_size_bytes": 399
+      }
+    },
+    "paired_comparison_copy": {
+      "source_exists": true,
+      "copy_exists": true,
+      "hash_matches": true
+    }
+  },
+  "non_mutation": {
+    "model_training_performed": false,
+    "split_files_modified": false,
+    "preprocessing_outputs_modified": false,
+    "clinical_source_modified": false,
+    "model_outputs_modified": false,
+    "participant_identifiers_printed": false,
+    "participant_identifiers_written_to_report": false
+  }
+}

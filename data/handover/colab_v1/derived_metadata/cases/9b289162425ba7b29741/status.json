@@ -1,0 +1,11 @@
+{
+  "artifact_sha256": {
+    "cropped_brain_mask.nii.gz": "688f7167584a68f8d78021a008a2361fd7009a3cc4dbe8abb7d20f65cac0b1e1",
+    "embedding.npy": "4a513dc9b48efc8e8b79ace8f6ec2dde6b5717595c5ad8938ad44e70ece43fb5",
+    "preprocessed.nii.gz": "d875974571da36522fe3007d0c7e5b559e35afec730b36bfcd6c90344b240b30",
+    "synthstrip/brain_mask.nii.gz": "091b8b2c6704bb1cf6a1d65b24021aa0eb96822244ff20e3e5ed03b9e3bcc4a4",
+    "synthstrip/stripped.nii.gz": "c226dae948a8e48f821a0cc99bc394a04c59eb3ff44b6227110fb43174b5df1c"
+  },
+  "case_key": "9b289162425ba7b29741",
+  "status": "PASS"
+}

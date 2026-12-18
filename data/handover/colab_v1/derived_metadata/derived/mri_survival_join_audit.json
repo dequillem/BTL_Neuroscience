@@ -1,0 +1,44 @@
+{
+  "MRI_preprocessing_rerun": false,
+  "binary_24m_cohort_rows": 900,
+  "binary_24m_matched_labeled_rows": 128,
+  "binary_24m_negative": 118,
+  "binary_24m_positive": 10,
+  "binary_24m_unknown_within_mri_subset": 21,
+  "clinical_feature_missingness_binary": {
+    "ADAS13": 4,
+    "AGE": 0,
+    "EDU": 0,
+    "FAQ": 8,
+    "MMSE": 11,
+    "SEX": 0
+  },
+  "clinical_feature_missingness_survival": {
+    "ADAS13": 5,
+    "AGE": 0,
+    "EDU": 0,
+    "FAQ": 10,
+    "MMSE": 15,
+    "SEX": 0
+  },
+  "clinical_records_without_mri": 1005,
+  "embedding_dimension": 512,
+  "embedding_missing_or_nonfinite": 0,
+  "join_key": "RID",
+  "mapping": "MRI subject_id -> PTID -> RID",
+  "matched_mri_records": 149,
+  "mri_not_in_survival_cohort": 0,
+  "mri_records": 149,
+  "one_row_per_RID": true,
+  "pending_record_included": false,
+  "source_cohort_modified": false,
+  "status": "PASS",
+  "survival_alzheimer_events": 38,
+  "survival_cohort_records": 1154,
+  "survival_model_rows": 149,
+  "survival_outcome_type_counts": {
+    "alzheimer": 38,
+    "last_followup": 109,
+    "other_dementia": 2
+  }
+}

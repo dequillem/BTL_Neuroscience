@@ -1,0 +1,7 @@
+﻿model,modality,architecture,mean_test_cindex,sd_test_cindex
+Clinical Cox,Clinical,Cox,0.81865,0.074026
+Clinical DeepSurv,Clinical,DeepSurv,0.810898,0.091513
+MRI Cox,MRI,Cox,0.540079,0.10298
+MRI DeepSurv,MRI,DeepSurv,0.600955,0.143141
+Fused Cox,Fused,Cox,0.819948,0.099429
+Fused DeepSurv,Fused,DeepSurv,0.819713,0.097928
