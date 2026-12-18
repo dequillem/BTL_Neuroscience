@@ -1,5 +1,6 @@
 """
-run_experiment.py - DeepSurv (MLP + loss Cox) va Cox tuyen tinh cho bai toan MCI -> Alzheimer.
+run_experiment.py - Clinical-vector DeepSurv (MLP + Cox loss) va Cox tuyen tinh.
+Day la prototype tabular de tham chieu; khong phai CNN + DeepSurv tren MRI.
 
 Pipeline: doc du lieu -> chia 60/20/20 theo benh nhan (phan tang theo event) -> tien xu ly
 (impute median + chuan hoa, fit CHI tren train) -> huan luyen -> danh gia tren tap test:

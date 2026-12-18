@@ -1,0 +1,78 @@
+{
+    "template_id": "MNI152NLin2009cSym",
+    "resolution_mm": 1,
+    "source": "TemplateFlow",
+    "templateflow_version": "26.0.0",
+    "retrieved_at_utc": "2026-12-17T05:36:49.893530+00:00",
+    "geometry": {
+        "shape": [
+            193,
+            229,
+            193
+        ],
+        "voxel_spacing_mm": [
+            1.0,
+            1.0,
+            1.0
+        ],
+        "orientation": [
+            "R",
+            "A",
+            "S"
+        ],
+        "spatial_units": [
+            "mm",
+            "unknown"
+        ],
+        "affine": [
+            [
+                1.0,
+                0.0,
+                0.0,
+                -96.0
+            ],
+            [
+                0.0,
+                1.0,
+                0.0,
+                -132.0
+            ],
+            [
+                0.0,
+                0.0,
+                1.0,
+                -78.0
+            ],
+            [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ]
+        ]
+    },
+    "t1w": {
+        "filename": "tpl-MNI152NLin2009cSym_res-1_T1w.nii.gz",
+        "size_bytes": 14720005,
+        "sha256": "03caee44e8007fc4d2a1c9056f111cfc2b123619e3940b259724774b7671f87f"
+    },
+    "brain_mask": {
+        "filename": "tpl-MNI152NLin2009cSym_res-1_desc-brain_mask.nii.gz",
+        "size_bytes": 158141,
+        "sha256": "6fdb662663d5c0a32ae88c51ef126a99de82200f29030a84333c5fcf944d7459",
+        "unique_values": [
+            0,
+            1
+        ],
+        "brain_voxel_count": 1886539,
+        "brain_voxel_ratio": 0.2211646372265672
+    },
+    "qc": {
+        "geometry_match": true,
+        "binary_mask": true,
+        "finite_t1w": true,
+        "finite_mask": true,
+        "central_visual_qc": "passed_preliminary",
+        "multi_slice_visual_qc": "passed_preliminary"
+    }
+}

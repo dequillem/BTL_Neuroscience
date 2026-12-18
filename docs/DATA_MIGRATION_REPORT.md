@@ -2,7 +2,9 @@
 
 ## Outcome
 
-**Migration integrity: PASS.** The data tree was reorganized to the approved lifecycle/domain layout. No archives, DICOM files, NIfTI files, source manifests or local clinical data were deleted. No downloads, conversions, clinical cohort rebuilds or model training were performed.
+**Migration integrity at completion: PASS (historical snapshot).** The data tree was reorganized to the approved lifecycle/domain layout. No archives, DICOM files, NIfTI files, source manifests or local clinical data were deleted. No downloads, conversions, clinical cohort rebuilds or model training were performed.
+
+**Current Git-protection status: FAIL.** A read-only recheck on 2026-12-16 found 334 tracked paths under `data/`, including 7 clinical CSVs, 10 manifests, 150 NIfTI volumes and 150 JSON sidecars. The current `.gitignore` does not exclude these paths. The integrity and Git-protection results below describe the state at migration completion and must not be read as the current tracking state. No data or Git index changes were made by the recheck.
 
 The migration moved **28,797 pre-existing data assets** and left `data/README.md` at the root. One new, versioned conversion-manifest copy was created after the move. The final tree contains **28,799 files** and **789 directories**, including the README and the new manifest copy.
 
@@ -59,7 +61,7 @@ The original conversion-manifest SHA-256 is `513450a99d57462e94727a20f8842d17130
 - The active source and documentation scan found no references to the retired MRI input paths. All **22** local Markdown links to `data/` targets checked resolve.
 - The original conversion manifest v1 intentionally retains its historical path values; the versioned v2 copy is the path-corrected reference. The original manifest was not overwritten.
 
-## Git protection
+## Git protection at migration completion (historical snapshot)
 
 - `.gitignore` now excludes `/data/*` while allowing `data/README.md`.
 - `git ls-files data` reports **0** paths in the current index.
@@ -70,8 +72,12 @@ The original conversion-manifest SHA-256 is `513450a99d57462e94727a20f8842d17130
 
 Removing data from the current index does not erase its historical Git blobs or establish whether a commit was shared. ADNI and institutional data-use permissions, and any decision about historical remediation, remain for the data owner/PI.
 
+## Subsequent read-only Git-state recheck — 2026-12-16
+
+The current index contains 334 paths under `data/`: 7 raw clinical CSVs, 16 reference files, 10 manifests, 300 processed MRI assets (150 NIfTI volumes and 150 JSON sidecars), and `data/README.md`. No DICOM files are tracked. The root `.gitignore` currently ignores `results/`, `__pycache__/` and `/data/raw/mri/*`; it does not ignore the tracked clinical, reference, manifest or processed paths. `data/.gitignore` is absent. This differs from the migration-completion snapshot above and requires an authorized data-protection review. No files were untracked and no ignore rules were changed.
+
 ## Tests and unresolved items
 
 `python -m unittest discover -s tests` completed with **12 tests passing**. The first run identified the missing `scikit-learn` dependency; the declared dependency was installed in the local environment, with no dependency-manifest change. `git diff --check` and `git diff --cached --check` passed.
 
-The migration left no unmapped or conflicting data files. A separate, pre-existing documentation issue remains: two historical archive-document targets referenced by the survival-design document are absent from the working tree following staged renames and working-tree deletions. They were not changed as part of this data migration; see the archive-integrity findings in `docs/DATA_PROTECTION_REVIEW.md`.
+The migration audit found no unmapped or conflicting data files at completion. The canonical survival-design document's links to absent historical archive paths were corrected on 2026-12-16 to point to available reports. The archived audit/protocol files themselves remain absent, and their retention decision is unresolved; see `docs/DATA_PROTECTION_REVIEW.md`.

@@ -1,0 +1,124 @@
+{
+    "project": "BTL_Neuroscience",
+    "reference": {
+        "template": "MNI152NLin2009cSym",
+        "resolution_mm": 1,
+        "shape": [
+            193,
+            229,
+            193
+        ],
+        "orientation": [
+            "R",
+            "A",
+            "S"
+        ],
+        "affine": [
+            [
+                1,
+                0,
+                0,
+                -96
+            ],
+            [
+                0,
+                1,
+                0,
+                -132
+            ],
+            [
+                0,
+                0,
+                1,
+                -78
+            ],
+            [
+                0,
+                0,
+                0,
+                1
+            ]
+        ]
+    },
+    "crop": {
+        "status": "candidate_v1_not_final",
+        "start": [
+            14,
+            15,
+            0
+        ],
+        "stop_exclusive": [
+            179,
+            216,
+            171
+        ],
+        "shape": [
+            165,
+            201,
+            171
+        ],
+        "low_margin_voxels": [
+            10,
+            10,
+            6
+        ],
+        "high_margin_voxels": [
+            10,
+            10,
+            10
+        ],
+        "affine": [
+            [
+                1,
+                0,
+                0,
+                -82
+            ],
+            [
+                0,
+                1,
+                0,
+                -117
+            ],
+            [
+                0,
+                0,
+                1,
+                -78
+            ],
+            [
+                0,
+                0,
+                0,
+                1
+            ]
+        ]
+    },
+    "intensity_normalization": {
+        "method": "mask_based_zscore",
+        "background": 0,
+        "clipping": null,
+        "dtype": "float32"
+    },
+    "medicalnet": {
+        "architecture": "3D ResNet-18",
+        "input_channels": 1,
+        "encoder_frozen": true,
+        "feature_layer": "layer4",
+        "feature_channels": 512,
+        "pooling": "global_average_pooling_3d",
+        "embedding_dimension": 512,
+        "checkpoint_sha256": "61224f9317fcce873366deb3703183e92cc47325b726b69691b33536244e10f4",
+        "source_commit": "20f76aaab5cac8056eaf50b79ed97c09dbfbd3bd"
+    },
+    "synthstrip": {
+        "mode": "CPU",
+        "default_csf_behavior": true,
+        "source_commit": "0fab30a644f9576fdb69bc586b1f2fd2890b6151",
+        "model_sha256": "37417f802196186441aae3e7f385d94f8a98c64a88acaeaa2723af995c653e33"
+    },
+    "data_policy": {
+        "contains_adni_data": false,
+        "contains_participant_level_data": false
+    }
+}

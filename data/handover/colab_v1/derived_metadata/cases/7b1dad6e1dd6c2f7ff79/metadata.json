@@ -1,0 +1,91 @@
+{
+  "artifact_sha256": {
+    "cropped_brain_mask.nii.gz": "1e92b1c1f5114d55e03c1683f27d1f390cab13d709c7d184712f99d6cd91b3b7",
+    "embedding.npy": "3b7e311a06f616c621d6348a8a98ddd930c65038c21e59500110c0581f61090a",
+    "preprocessed.nii.gz": "7ce969feaf74c877ba7e79b967e75aa1c967339c8bee48001075e36bb9ed10d0",
+    "synthstrip/brain_mask.nii.gz": "16486210df43a474f9288465fa716013551ca21073351de1de03a08f00beaf07",
+    "synthstrip/stripped.nii.gz": "5784fcda846a31f2b2437a4cca82b2085fa0dcaef3aa4e583c935257f2e03839"
+  },
+  "case_key": "7b1dad6e1dd6c2f7ff79",
+  "embedding_norm": 17.87105941772461,
+  "fixed_pca": {
+    "basis_determinant": -1.0,
+    "center_world_ras": [
+      0.0,
+      -22.101376647925115,
+      9.471940945827253
+    ],
+    "eigenvalues": [
+      1681.3063819643576,
+      1121.910725360422,
+      971.7988362038994
+    ]
+  },
+  "preprocessing_metrics": {
+    "dice": 0.8167380400040013,
+    "intersection_voxels": 1371656,
+    "subject_coverage": 0.9316258298948942,
+    "subject_mask_voxels": 1472325,
+    "template_coverage": 0.7270753480315011,
+    "zscore_mean_after": 3.449051533266356e-08,
+    "zscore_mean_before": 197.1977566933591,
+    "zscore_std_after": 1.0,
+    "zscore_std_before": 89.61189226028087
+  },
+  "protocol": {
+    "crop_shape": [
+      165,
+      205,
+      175
+    ],
+    "crop_start": [
+      14,
+      12,
+      0
+    ],
+    "crop_stop_exclusive": [
+      179,
+      217,
+      175
+    ],
+    "intensity_interpolation": "linear",
+    "mask_interpolation": "nearest",
+    "medicalnet_embedding_dim": 512,
+    "pca": "physical_RAS_sample_covariance",
+    "pca_candidate": "R04",
+    "pca_det_rotation": 1.0,
+    "pca_handedness_resolution": "match_subject_basis_handedness_to_fixed_basis; flip_PC3_if_required; no_reflection",
+    "pca_permutation": [
+      0,
+      1,
+      2
+    ],
+    "pca_signs": [
+      1,
+      1,
+      1
+    ],
+    "synthstrip": "GPU",
+    "zscore": "inside_own_resampled_brain_mask_ddof0"
+  },
+  "source_json_sha256": "bf025205e9be6f2bbfd29b814073229dfad2f2294bfe08db78bb4c6605a3e1c4",
+  "source_nifti_sha256": "7b1dad6e1dd6c2f7ff79be5018e8e5c23414b239188c32f293ee97748bd687a4",
+  "status": "PASS",
+  "subject_pca": {
+    "basis_determinant_after": -0.9999999999999999,
+    "basis_determinant_before": 0.9999999999999999,
+    "center_world_ras": [
+      0.24375839227024793,
+      -10.86738379162058,
+      12.86910401185828
+    ],
+    "eigenvalues": [
+      1566.6910640339004,
+      851.5642150208647,
+      809.4651424203961
+    ],
+    "handedness_correction_component": "PC3"
+  },
+  "synthstrip_mask_sha256": "16486210df43a474f9288465fa716013551ca21073351de1de03a08f00beaf07",
+  "synthstrip_stripped_sha256": "5784fcda846a31f2b2437a4cca82b2085fa0dcaef3aa4e583c935257f2e03839"
+}

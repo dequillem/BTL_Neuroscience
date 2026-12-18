@@ -1,0 +1,91 @@
+{
+  "artifact_sha256": {
+    "cropped_brain_mask.nii.gz": "e0c28cd438b825187bc087ffbf15465b5e124c912ec88fe0694a8e63fb9bd276",
+    "embedding.npy": "a3f3525fb5228109cf0a53effdba5a1ded90995e08c78a0654b8d53ef36e7844",
+    "preprocessed.nii.gz": "8f4849da7c091db2b356ebf4c82a82438dcd3a341f5a03866be717f92caa829b",
+    "synthstrip/brain_mask.nii.gz": "29082c6783a4df7fcb1faa7b656a26788fc8e9a760303a16b7959cad8014da0e",
+    "synthstrip/stripped.nii.gz": "866b2dae437a8b4ce10f2bc2867559e91762ade423cae2297c8d425b0c3a8925"
+  },
+  "case_key": "ec6d34d9b9eb9c62dc53",
+  "embedding_norm": 17.936594009399414,
+  "fixed_pca": {
+    "basis_determinant": -1.0,
+    "center_world_ras": [
+      0.0,
+      -22.101376647925115,
+      9.471940945827253
+    ],
+    "eigenvalues": [
+      1681.3063819643576,
+      1121.910725360422,
+      971.7988362038994
+    ]
+  },
+  "preprocessing_metrics": {
+    "dice": 0.8428029504212035,
+    "intersection_voxels": 1508659,
+    "subject_coverage": 0.8908211105600038,
+    "subject_mask_voxels": 1693560,
+    "template_coverage": 0.7996966932568051,
+    "zscore_mean_after": 4.613063708802656e-09,
+    "zscore_mean_before": 49987.32432132709,
+    "zscore_std_after": 0.9999999403953552,
+    "zscore_std_before": 19479.86679559003
+  },
+  "protocol": {
+    "crop_shape": [
+      165,
+      205,
+      175
+    ],
+    "crop_start": [
+      14,
+      12,
+      0
+    ],
+    "crop_stop_exclusive": [
+      179,
+      217,
+      175
+    ],
+    "intensity_interpolation": "linear",
+    "mask_interpolation": "nearest",
+    "medicalnet_embedding_dim": 512,
+    "pca": "physical_RAS_sample_covariance",
+    "pca_candidate": "R04",
+    "pca_det_rotation": 1.0000000000000004,
+    "pca_handedness_resolution": "match_subject_basis_handedness_to_fixed_basis; flip_PC3_if_required; no_reflection",
+    "pca_permutation": [
+      0,
+      1,
+      2
+    ],
+    "pca_signs": [
+      1,
+      1,
+      1
+    ],
+    "synthstrip": "GPU",
+    "zscore": "inside_own_resampled_brain_mask_ddof0"
+  },
+  "source_json_sha256": "32cc46d7e020b52c793a4361c487ed5d27da1dd4c3a344205f148e58ffecd21c",
+  "source_nifti_sha256": "ec6d34d9b9eb9c62dc530a35b0b985f7b630999f1857662d864b851b9d03611b",
+  "status": "PASS",
+  "subject_pca": {
+    "basis_determinant_after": -1.0000000000000002,
+    "basis_determinant_before": 1.0000000000000002,
+    "center_world_ras": [
+      4.265201315258286,
+      -4.233158272268176,
+      5.415731078767202
+    ],
+    "eigenvalues": [
+      1739.4114260443657,
+      920.482350677538,
+      894.9161590043145
+    ],
+    "handedness_correction_component": "PC3"
+  },
+  "synthstrip_mask_sha256": "29082c6783a4df7fcb1faa7b656a26788fc8e9a760303a16b7959cad8014da0e",
+  "synthstrip_stripped_sha256": "866b2dae437a8b4ce10f2bc2867559e91762ade423cae2297c8d425b0c3a8925"
+}

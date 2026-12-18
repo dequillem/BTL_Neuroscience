@@ -2,6 +2,8 @@
 
 Phần việc: **xây mô hình deep learning**. Code PyTorch thuần (không cần pycox), đã kiểm chứng với scikit-survival / lifelines.
 
+> **Phạm vi hiện tại:** module này triển khai DeepSurv trên clinical feature vectors và Cox tuyến tính làm đối chứng; đây chưa phải mô hình nghiên cứu chính CNN + DeepSurv. CNN encoder, pipeline đọc/preprocess NIfTI, MedicalNet checkpoint và nhánh fusion chưa có trong repository. Dùng các lệnh bên dưới cho prototype clinical-only hoặc dữ liệu tổng hợp, không coi là chạy mô hình ảnh.
+
 ## Cấu trúc
 | File | Vai trò |
 |---|---|
@@ -19,20 +21,21 @@ pip install -r requirements.txt    # lifelines, scikit-survival chỉ để đ�
 python run_experiment.py                      # hiện menu chọn bộ dữ liệu (không cần gõ đường dẫn)
 python run_experiment.py --data synthetic     # dữ liệu giả lập, ~10 giây
 python run_experiment.py --search 20          # random search siêu tham số
-python run_experiment.py --data adni_baseline --run-name dsv_v1   # tự đặt tên thư mục kết quả
+python deepsurv_mlp/run_experiment.py --data adni_baseline --data-dir results/cohort --tier A --patient-col RID --run-name dsv_v1
 ```
 
 ### Kết quả mỗi lần chạy
-Lưu ở `<gốc dự án>/results/deepsurv/<tên_lần_chạy>/` (không ghi đè lần trước; đổi gốc bằng `--out`):
+Được tạo ở `<gốc dự án>/results/deepsurv/<tên_lần_chạy>/` sau khi chạy (không ghi đè lần trước; đổi gốc bằng `--out`). Thư mục này hiện chưa có kết quả ADNI:
 `metrics_summary.csv` (mean ± sd), `metrics_per_seed.csv`, `config.json` (dữ liệu, đặc trưng, tham số, phiên bản thư viện),
 `learning_curves.png`, `km_risk_groups.png`, **`predicted_survival_curves.png`** (đường sống sót dự đoán vs Kaplan-Meier thật theo nhóm nguy cơ), `calibration_24m.png`.
 
 Các chỉ số: `c_index`, `brier_{12,24,36}m` (so với `brier_km_*`), và **`auc_{12,24,36}m`** – AUC của bài toán "chuyển đổi trong H tháng" với *cùng quy tắc nhãn và cùng bệnh nhân test* như `ml_classification` (seed giống nhau → chia giống nhau), nên so sánh trực tiếp được với Logistic/RF/MLP phân loại. AUC@H lấy xác suất `1 - S(H|x)` của mô hình sống sót.
 
 ### Dự đoán thời gian & demo
+Lệnh `train` tạo artifact ở `results/deepsurv/final_model/`; thư mục chưa tồn tại trước khi chạy.
 ```bash
-python survival_prediction.py train --data adni_baseline --out ../results/deepsurv/final_model
-python survival_prediction.py predict --model ../results/deepsurv/final_model --json '{"AGE": 74, "MMSE": 24, "FAQ": 8}'
+python deepsurv_mlp/survival_prediction.py train --data adni_baseline --data-dir results/cohort --tier A --out results/deepsurv/final_model
+python deepsurv_mlp/survival_prediction.py predict --model results/deepsurv/final_model --json '{"AGE": 74, "MMSE": 24, "FAQ": 8}'
 ```
 ```python
 from survival_prediction import load_predictor
@@ -51,14 +54,14 @@ t, S = pred.survival_curve({"AGE": 74, "MMSE": 24})   # vẽ đường sống s�
    - `--data-dir "D:/adni"` trên dòng lệnh;
    - biến môi trường `DEEPSURV_DATA_DIR` (đặt một lần, khỏi gõ lại);
    - tự tìm `data/` cạnh code, rồi `../data` (thư mục **ngoài** dự án), lấy thư mục nào có file `.csv`.
-   Để dữ liệu ngoài thư mục dự án thì không sợ lỡ đẩy lên git. Với `data/` trong dự án, `data/.gitignore` đã chặn `*.csv`.
-   `datasets.json` (nếu có) đặt cùng thư mục với các file csv.
+   `data/.gitignore` không tồn tại. `.gitignore` ở repository root hiện không bảo vệ toàn bộ thư mục `data/`, nên không coi CSV đặt trong repo là tự động local-only; xem [`data/README.md`](../data/README.md) trước khi xử lý dữ liệu thật.
+   `datasets.json` là file cấu hình tùy chọn đặt cùng thư mục với cohort CSV; file này chưa có sẵn.
 2. Chạy `python run_experiment.py` → menu liệt kê các file, nhập số để chọn. Hoặc gõ tên file (không cần `.csv`):
 ```bash
 python run_experiment.py --list                       # xem các bộ dữ liệu
 python run_experiment.py --data adni_baseline --tier A
 ```
-3. Nếu tên cột trong file khác mặc định (`time`, `event`), khai báo một lần trong `data/datasets.json` (xem mẫu trong file), khóa là tên file không có `.csv`:
+3. Nếu tên cột trong file khác mặc định (`time`, `event`), tạo `datasets.json` trong thư mục chứa CSV (ví dụ `results/cohort/datasets.json` khi dùng `--data-dir results/cohort`); file cấu hình này hiện chưa tồn tại và không cần cho schema mặc định:
 ```json
 {"adni_baseline": {"time_col": "TIME_MONTHS", "event_col": "CONVERTED", "patient_col": "RID", "tier": "A"}}
 ```
@@ -66,23 +69,9 @@ Tham số dòng lệnh (`--tier`, `--time-col`...) luôn ghi đè lên `datasets
 
 CSV thật: 1 dòng / bệnh nhân, chỉ đặc trưng tại baseline; `time` (tháng) > 0; `event` = 1 nếu chuyển sang AD, 0 nếu censored. Sửa tên cột đặc trưng trong `TIERS` (`synthetic_data.py`) cho khớp file thật (tên hiện tại là giả định). Chỉ chạy trên máy mình, không đưa dữ liệu vào chat/AI/git.
 
-### Tạo file cohort từ bảng ADNI gốc (`build_cohort.py` – bản cũ của tôi; nhóm dùng bản `build_cohort.py` của TV1, **đừng ghi đè**)
-Bảng gốc (như `DXSUM` có cột `RID, EXAMDATE, DIAGNOSIS`...) là nhiều dòng / bệnh nhân nên **chưa chạy được trực tiếp**. Gộp chúng thành 1 dòng / bệnh nhân MCI có `time`, `event` và đặc trưng baseline:
-```bash
-python build_cohort.py --dx data/dx.csv --out data/mci_cohort.csv \
-    --feature "data/demog.csv:PTGENDER=SEX,PTEDUCAT=EDU" \
-    --feature "data/mmse.csv:MMSCORE=MMSE"
-```
-- Baseline = lần khám đầu tiên có `DIAGNOSIS` hợp lệ; giữ người có baseline = MCI; `event`=1 nếu sau đó có chẩn đoán Dementia, `time` = số tháng tới lần khám đó (hoặc tới lần khám cuối nếu censored).
-- **Mã `DIAGNOSIS` (2 = MCI, 3 = Dementia) là theo trí nhớ, phải kiểm tra trong `DATADIC.csv`**, rồi chỉnh `--mci-code/--ad-code`. Script in ra các giá trị `DIAGNOSIS` có trong file để đối chiếu.
-- Tên cột trong `--feature` là cột gốc của bảng (`MMSCORE`...) = tên mới; tên cột gốc cũng là tôi đoán, script sẽ báo lỗi và liệt kê các cột có sẵn nếu sai.
-- Đặc trưng lấy từ bản ghi gần ngày baseline nhất trong ±90 ngày (`--window`), không dùng dữ liệu sau baseline.
-- Sau đó khai báo file cohort trong `data/datasets.json`, có thể liệt kê thẳng cột đặc trưng thay cho tier:
-```json
-{"mci_cohort": {"time_col": "time", "event_col": "event", "patient_col": "RID",
-                "features": ["SEX", "EDU", "MMSE"]}}
-```
-(Đã thử với bảng giả lập có cấu trúc giống DXSUM, chưa thử trên ADNI thật.)
+### Cohort đầu vào
+
+Dùng exporter hiện hành [`build_cohort.py`](build_cohort.py) và hướng dẫn tại [`README.md`](../README.md); không dùng ví dụ `build_cohort.py --dx ...` từ phiên bản cũ của tài liệu này. Ngày 2026-12-16, exporter đã tạo cohort clinical tổng thể trong `results/cohort/` và validation đạt `PASS`; output chưa được nối thành joined cohort 150 MRI. Trước khi dùng CNN + DeepSurv, cần nối cohort với manifest MRI theo participant mapping đã được audit.
 
 ## Đã kiểm chứng gì (trên dữ liệu giả lập)
 - Mô hình tuyến tính (`hidden=()`) hội tụ về **đúng hệ số** của `CoxPHSurvivalAnalysis(ties="breslow")` của scikit-survival (khớp 3 chữ số). lifelines mặc định dùng Efron nên hệ số hơi khác – không phải lỗi.

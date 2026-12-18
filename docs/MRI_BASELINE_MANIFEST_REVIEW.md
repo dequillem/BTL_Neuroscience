@@ -2,9 +2,11 @@
 
 ## Phạm vi và cách làm
 
-Đây là kiểm toán và đóng băng manifest v1 theo working project decision. Không tải thêm ảnh, không chạy `build_cohort()` (hàm này ghi output), không sửa/xóa manifest nguồn, không đổi endpoint/cohort và không sửa mã nguồn. Cohort được tái dựng bằng hàm chỉ đọc `build_followup()` trong [`deepsurv_mlp/build_cohort.py`](../deepsurv_mlp/build_cohort.py), sau đó đối chiếu RID–PTID từ DXSUM. Tài liệu này không chứa giá trị participant/image/series ID.
+Đây là kiểm toán và đóng băng manifest v1 theo working project decision. Tại thời điểm audit MRI, không tải thêm ảnh, không chạy `build_cohort()` (hàm này ghi output), không sửa/xóa manifest nguồn, không đổi endpoint/cohort và không sửa mã nguồn. Cohort được tái dựng bằng hàm chỉ đọc `build_followup()` trong [`deepsurv_mlp/build_cohort.py`](../deepsurv_mlp/build_cohort.py), sau đó đối chiếu RID–PTID từ DXSUM. Tài liệu này không chứa giá trị participant/image/series ID.
 
 Các thống kê pilot trong phần Step 2 là lịch sử trước khi tải đủ cohort. Trạng thái mới nhất là Step 3 đã validation 150/150 volumes; Step 4 chỉ di chuyển cây dữ liệu và tạo bản conversion-manifest v2 cập nhật đường dẫn. Phần migration ở cuối tài liệu là kết quả hiện hành.
+
+**Kiểm tra đường dẫn/export/Git ngày 2026-12-16:** 56/56 liên kết Markdown cục bộ trong repository resolve. Exporter clinical đã chạy trên snapshot `29Nov2026`, tạo `results/cohort/adni_baseline.csv` (1.154 rows), `adni_24m.csv` (900 rows) và `cohort_summary.json` với validation `PASS`; output này chưa được nối thành bảng 150 MRI. Trạng thái Git hiện tại khác với các snapshot cũ trong phần dưới: 334 đường dẫn `data/` đang tracked, gồm 10 manifest và 150 NIfTI cùng 150 JSON sidecar. Vì vậy các câu cũ ghi manifest/NIfTI là “local-only/not tracked” chỉ phản ánh snapshot trước đó; hiện chúng không được xác nhận là local-only. Xem [`data/README.md`](../data/README.md) và [`DATA_MIGRATION_REPORT.md`](DATA_MIGRATION_REPORT.md) để biết chi tiết.
 
 Policy version được ghi trong từng dòng manifest: `ADNI3_BASELINE_T1W3D_QC123_LOOKBACK90_NEAREST_V1`. Đây là working project decision cho phiên bản manifest này; không khẳng định đã có phê duyệt độc lập ngoài quyết định áp dụng trong task.
 
@@ -48,7 +50,7 @@ Kết luận tác vụ tải: **140 series cần tải mới**; **9 series đã 
 | `data/reference/mri/metadata/All_Subjects_Key_MRI_09Dec2026.csv` | Có | 95.384 dòng × 23 cột | `image_id, subject_id, image_visit, image_date, series_type, mri_protocol_phase, series_description, acceleration, acquisition_type, acquisition_plane, number_volumes, slices_per_volume, slice_thickness, scanner_manufacturer, scanner_model, software_version, magnetic_field_strength, receive_coil_name, study_instance_uid, series_instance_uid, loni_study, loni_series, loni_image` |
 | `data/reference/mri/qc/MAYOADIRL_MRI_QUALITY_ADNI3_09Dec2026.csv` | Có | 28.244 dòng × 28 cột | `RID, PTID, SERIES_DATE, STUDYINSTANCEUID, STUDY_OVERALLPASS, STUDY_COMMENTS, STUDY_PROTOCOL_STATUS, STUDY_PROTOCOL_COMMENT, STUDY_RESCAN_REQUESTED, SERIESINSTANCEUID, SERIES_DESCRIPTION, SERIES_TYPE, SERIES_QUALITY, SERIES_COMMENTS, PROTOCOL_STATUS, PROTOCOL_COMMENTS, SERIES_SELECTED, LONI_STUDY, LONI_SERIES, LONI_IMAGE, STUDY_MEDICAL_ABNORMALITIES, SERIAL, MEDICAL_EXCLUSION, RELEASE_FROM_QUARANTINE, PAY_SITE, QUALIFICATION, FIELD_STRENGTH, T1_ACCELERATED` |
 | `data/raw/clinical/DXSUM_29Nov2026.csv` | Có | 16.701 dòng × 41 cột | `PHASE, PTID, RID, VISCODE, VISCODE2, EXAMDATE, DIAGNOSIS, DXNORM, DXNODEP, DXMCI, DXMDES, DXMPTR1, DXMPTR2, DXMPTR3, DXMPTR4, DXMPTR5, DXMPTR6, DXMDUE, DXMOTHET, DXDSEV, DXDDUE, DXAD, DXAPP, DXAPROB, DXAPOSS, DXPARK, DXPDES, DXPCOG, DXPATYP, DXDEP, DXOTHDEM, DXODES, DXCONFID, ID, SITEID, USERDATE, USERDATE2, DD_CRF_VERSION_LABEL, LANGUAGE_CODE, HAS_QC_ERROR, update_stamp` |
-| `results/cohort/adni_baseline.csv` và `results/cohort/cohort_summary.json` | Không có | Không áp dụng | Không có output cohort đã dựng để đọc; baseline/cohort được tái dựng trực tiếp từ DXSUM và mã hiện hành. |
+| `results/cohort/adni_baseline.csv`, `adni_24m.csv`, `cohort_summary.json` | Có | 1.154 baseline rows; 900 24m rows | Exporter chạy trên ADNI thật ngày 2026-12-16; summary validation `PASS`. Mapping/outcome subset 150 MRI được audit trong bộ nhớ, nhưng chưa có joined cohort output được lưu. |
 | `data/raw/mri/dicom/ADNI3_BASELINE_DOWNLOAD_V1/extracted/` | Có | 28.463 DICOM files trong 150 Image ID folders; extraction audit trước migration đạt | Cấu trúc và định danh được giữ nguyên; không in participant/image/series ID. |
 | `data/processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1/` | Có | 150 NIfTI gzip và 150 JSON sidecars | 150/150 volume được validation; 8 enhanced multi-frame volumes giữ đủ 211 frames. |
 
@@ -177,7 +179,7 @@ SHA-256 của các đầu vào được dùng để dựng v1:
 
 Tệp tổng hợp loại trừ/unresolved là [`data/manifests/mri/baseline/audit/ADNI3_baseline_MRI_exclusions_unresolved_v1.csv`](../data/manifests/mri/baseline/audit/ADNI3_baseline_MRI_exclusions_unresolved_v1.csv); có 12 dòng aggregate, không chứa participant/image/series ID. File ghi rõ image record ngoài clinical cohort/ngoài date window, non-selected/alternative series, pilot status và số participant excluded/unresolved. Chi tiết candidate −50 ngày vẫn nằm trong candidate manifest gốc và các trường alternative của manifest v1.
 
-Các manifest tải và báo cáo aggregate được thêm vào `.git/info/exclude` cục bộ, không thêm vào `.gitignore` chia sẻ và không được stage/track.
+Tại thời điểm audit Step 2, các manifest tải và báo cáo aggregate được thêm vào `.git/info/exclude` cục bộ và không được stage/track. Kiểm tra hiện tại ở phần đầu tài liệu cho thấy index đã thay đổi; không dùng nhận định lịch sử này làm bằng chứng trạng thái tracking hiện tại.
 
 ## 7. Kết luận readiness và bước tiếp theo
 
@@ -202,7 +204,7 @@ Các manifest tải và báo cáo aggregate được thêm vào `.git/info/exclu
 | NIfTI và JSON pilot | **PASS** | 1 series `VERIFIED/VALIDATED`; 9 series `DOWNLOADED/PENDING`; 140 `NOT_DOWNLOADED/NOT_APPLICABLE`. |
 | Pilot classification | **PASS** | 1 VERIFIED, 9 DOWNLOADED, 0 PARTIAL_DOWNLOAD, 0 FAILED, 140 NOT_DOWNLOADED. |
 | Exclusion/unresolved accounting | **PASS** | 0 participant excluded, 0 participant unresolved; 16 series candidate không chọn được ghi reason aggregate. |
-| Manifest local-only / không tracked | **PASS** | Output v1/v2 và summary có rule cục bộ trong `.git/info/exclude`; không có trong Git index. |
+| Manifest local-only / không tracked tại thời điểm Step 2 | **PASS (lịch sử)** | Đây là trạng thái ghi nhận khi audit Step 2; recheck 2026-12-16 tìm thấy 10 manifest paths đang tracked, nên không thể khẳng định manifests hiện local-only. |
 | Readiness cho Step 3 | **PASS** | 140 series cần tải mới; 9 series đã có DICOM chỉ cần conversion/validation; 1 series đã validated. |
 
 **Step 2: PASS.** Manifest v1 đã được tạo, đọc lại và kiểm tra độc lập. Không tải thêm MRI; 9 pilot partial được giữ rõ trạng thái thay vì đánh dấu VERIFIED hoặc giả định là chưa có DICOM.
@@ -277,9 +279,10 @@ Phần này supersede các đường dẫn cũ và thống kê pilot trung gian 
 | Enhanced multi-frame volumes / metadata warnings | 8/8 giữ nguyên; 3 warning vẫn được ghi nhận |
 | Frozen selection manifest v2 | SHA-256 không đổi: `ac3522d00b64f2f75f93a3e36421b72cb32d222af8288149068653bfcee1d2b0` |
 | Conversion manifest | Bản gốc được giữ nguyên; bản v2 tại `data/manifests/mri/baseline/conversion/ADNI3_baseline_MRI_conversion_manifest_v2.csv` cập nhật 300 đường dẫn |
-| Git protection | 0 data paths trong index; 7 index removals staged; các local copies vẫn tồn tại và bị ignore |
-| Data-path documentation links / test suite | 22/22 links resolve; 12 tests pass |
+| Git protection tại thời điểm migration | 0 data paths trong index; 7 index removals staged; snapshot lịch sử, hiện đã khác |
+| Git protection recheck 2026-12-16 | 334 paths dưới `data/` đang tracked, gồm 150 NIfTI và 150 JSON; cần quyết định xử lý được phê duyệt |
+| Data-path documentation links / test suite | 22/22 links resolve tại migration; kiểm tra hiện tại 54/54 Markdown links resolve; 12 tests pass tại migration |
 
 `data/README.md` và [`docs/DATA_MIGRATION_REPORT.md`](DATA_MIGRATION_REPORT.md) ghi lại inventory, source-to-destination mapping, checksum results, code/documentation paths và Git safeguards. Bản conversion manifest v2 có SHA-256 `2e10dff53a5afb5c2c1d5755ff3bac8512ae64e23b92d4289e260f207cd7e0ab`.
 
-**Step 4 migration: PASS.** Không có data file nào bị thiếu, thay đổi nội dung hoặc xung đột đường dẫn. Quyền lưu trữ/redistribution ADNI và lịch sử Git vẫn cần data owner/PI xác nhận; đây không phải kết luận về quyền chia sẻ. Hai archive-document links tồn tại từ trạng thái repository trước migration vẫn unresolved và được giữ nguyên để tránh thay đổi tài liệu ngoài phạm vi.
+**Step 4 migration integrity: PASS tại thời điểm migration.** Không có data file nào bị thiếu, thay đổi nội dung hoặc xung đột đường dẫn khi hoàn tất migration. Điều này không còn chứng minh Git protection hiện tại: recheck ngày 2026-12-16 phát hiện dữ liệu trong `data/` đang tracked. Quyền lưu trữ/redistribution ADNI và lịch sử Git vẫn cần data owner/PI xác nhận. Các archive files lịch sử vẫn absent, nhưng liên kết trong canonical design document đã được sửa ngày 2026-12-16 để trỏ tới các báo cáo hiện có.

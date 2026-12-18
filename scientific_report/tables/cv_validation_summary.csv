@@ -1,0 +1,7 @@
+﻿model,modality,architecture,mean_validation_cindex
+Clinical Cox,Clinical,Cox,0.719618
+Clinical DeepSurv,Clinical,DeepSurv,0.753649
+MRI Cox,MRI,Cox,0.629456
+MRI DeepSurv,MRI,DeepSurv,0.631372
+Fused Cox,Fused,Cox,0.759455
+Fused DeepSurv,Fused,DeepSurv,0.742336

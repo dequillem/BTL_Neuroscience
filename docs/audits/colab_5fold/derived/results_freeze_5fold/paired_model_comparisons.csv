@@ -1,0 +1,5 @@
+﻿architecture,comparison,mean_fold_difference,sd_fold_difference,folds_better,folds_tied,folds_worse
+Cox,Fused minus Clinical,0.001298,0.088176,2,0,3
+Cox,MRI minus Clinical,-0.278571,,0,0,5
+DeepSurv,Fused minus Clinical,0.008815,0.026777,2,1,2
+DeepSurv,MRI minus Clinical,-0.209943,0.124472,0,0,5

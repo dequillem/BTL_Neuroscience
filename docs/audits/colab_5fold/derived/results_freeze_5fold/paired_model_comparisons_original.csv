@@ -1,0 +1,5 @@
+model,comparison,mean_fold_delta,sd_fold_delta,folds_improved,folds_tied,folds_worse
+cox_linear,fused_minus_clinical,0.001298116688387485,0.08817643749814003,2,0,3
+cox_linear,mri_minus_clinical,-0.27857113210312384,0.14936441267538494,0,0,5
+deepsurv_mlp,fused_minus_clinical,0.00881473862184361,0.02677725837966893,2,1,2
+deepsurv_mlp,mri_minus_clinical,-0.2099433638476035,0.12447231286806582,0,0,5

@@ -1,0 +1,86 @@
+{
+  "artifact_sha256": {
+    "cropped_brain_mask.nii.gz": "c1fe0d8a008ceb9a894f08000b273d6b94335e4afb46b9862c52330dd64d04f9",
+    "embedding.npy": "b3759d52622412e4dda429f9ac69286a88fe19a42800822441837e0cbb2f084a",
+    "preprocessed.nii.gz": "05dc6297b3051ccf86a0f1408f5c62339609b29d7618e45dc6e555c03d98f276",
+    "synthstrip/brain_mask.nii.gz": "176b43210a7a918c214c62e6106b49758357f413b0e8d62a8f8d880d6221bc65",
+    "synthstrip/stripped.nii.gz": "fe2468e43beae1574be4c6e1510b0c8478c6440bb445326eb5685fc402457274"
+  },
+  "case_key": "0d150f2e53b5b5493021",
+  "embedding_norm": 17.898834228515625,
+  "fixed_pca": {
+    "center_world_ras": [
+      0.0,
+      -22.101376647925115,
+      9.471940945827253
+    ],
+    "eigenvalues": [
+      1681.3063819643576,
+      1121.910725360422,
+      971.7988362038994
+    ]
+  },
+  "preprocessing_metrics": {
+    "dice": 0.9264256673485918,
+    "intersection_voxels": 1649273,
+    "subject_coverage": 0.9852470386249685,
+    "subject_mask_voxels": 1673969,
+    "template_coverage": 0.874232125601432,
+    "zscore_mean_after": 3.500288769942017e-08,
+    "zscore_mean_before": 205.84016726539207,
+    "zscore_std_after": 1.0,
+    "zscore_std_before": 79.90677424118715
+  },
+  "protocol": {
+    "crop_shape": [
+      165,
+      205,
+      175
+    ],
+    "crop_start": [
+      14,
+      12,
+      0
+    ],
+    "crop_stop_exclusive": [
+      179,
+      217,
+      175
+    ],
+    "intensity_interpolation": "linear",
+    "mask_interpolation": "nearest",
+    "medicalnet_embedding_dim": 512,
+    "pca": "physical_RAS_sample_covariance",
+    "pca_candidate": "R04",
+    "pca_det_rotation": 1.0000000000000004,
+    "pca_permutation": [
+      0,
+      1,
+      2
+    ],
+    "pca_signs": [
+      1,
+      1,
+      1
+    ],
+    "synthstrip": "GPU",
+    "zscore": "inside_own_resampled_brain_mask_ddof0"
+  },
+  "source_json_sha256": "12874b96435ba2b3fbd209c31c9e4fa606312b0cca7153fafb8d4356209d97cd",
+  "source_nifti_sha256": "0d150f2e53b5b5493021edf3bc42e708800126ce692e09286351a07328a42adc",
+  "status": "PASS",
+  "subject_pca": {
+    "center_world_ras": [
+      -0.7510888687771993,
+      29.602370988987357,
+      -2.805651783020756
+    ],
+    "eigenvalues": [
+      1620.1103271864458,
+      1014.0088576375642,
+      858.3646383760922
+    ]
+  },
+  "synthstrip_mask_sha256": "176b43210a7a918c214c62e6106b49758357f413b0e8d62a8f8d880d6221bc65",
+  "synthstrip_stripped_sha256": "fe2468e43beae1574be4c6e1510b0c8478c6440bb445326eb5685fc402457274"
+}

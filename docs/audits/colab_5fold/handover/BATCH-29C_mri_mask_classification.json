@@ -1,0 +1,86 @@
+{
+  "status": "PASS",
+  "expected_fixed_crop_shape": [
+    165,
+    205,
+    175
+  ],
+  "processed_mri": {
+    "file_count": 298,
+    "nifti_count": 298,
+    "header_errors": 0,
+    "shape_counts": {
+      "(165, 205, 175)": 149,
+      "(211, 256, 256)": 37,
+      "(196, 256, 256)": 28,
+      "(208, 240, 256)": 57,
+      "(176, 240, 256)": 26,
+      "(208, 256, 256)": 1
+    },
+    "spacing_counts": {
+      "(1.0, 1.0, 1.0)": 287,
+      "(1.2, 1.055, 1.055)": 11
+    },
+    "orientation_counts": {
+      "('R', 'A', 'S')": 298
+    },
+    "fixed_crop_v2_count": 149,
+    "other_shape_counts": {
+      "(211, 256, 256)": 37,
+      "(196, 256, 256)": 28,
+      "(208, 240, 256)": 57,
+      "(176, 240, 256)": 26,
+      "(208, 256, 256)": 1
+    },
+    "total_bytes": 1304177509,
+    "total_gib": 1.2146
+  },
+  "brain_masks": {
+    "file_count": 298,
+    "nifti_count": 298,
+    "header_errors": 0,
+    "shape_counts": {
+      "(165, 205, 175)": 149,
+      "(211, 256, 256)": 37,
+      "(196, 256, 256)": 28,
+      "(208, 240, 256)": 57,
+      "(176, 240, 256)": 26,
+      "(208, 256, 256)": 1
+    },
+    "spacing_counts": {
+      "(1.0, 1.0, 1.0)": 287,
+      "(1.2, 1.055, 1.055)": 11
+    },
+    "orientation_counts": {
+      "('R', 'A', 'S')": 298
+    },
+    "fixed_crop_v2_count": 149,
+    "other_shape_counts": {
+      "(211, 256, 256)": 37,
+      "(196, 256, 256)": 28,
+      "(208, 240, 256)": 57,
+      "(176, 240, 256)": 26,
+      "(208, 256, 256)": 1
+    },
+    "total_bytes": 44358819,
+    "total_gib": 0.0413
+  },
+  "checks": {
+    "149_fixed_crop_mri": true,
+    "149_fixed_crop_masks": true,
+    "no_mri_header_errors": true,
+    "no_mask_header_errors": true
+  },
+  "handover_recommendation": {
+    "include_fixed_crop_mri": true,
+    "include_fixed_crop_masks": true,
+    "include_other_native_or_intermediate_shapes": false,
+    "preserve_other_files_in_colab": true
+  },
+  "safety": {
+    "participant_identifiers_printed": false,
+    "source_paths_exported": false,
+    "source_files_modified": false,
+    "source_files_moved": false
+  }
+}

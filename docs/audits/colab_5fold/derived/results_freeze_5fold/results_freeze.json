@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "experiment": "5-fold patient-level stratified CV",
+  "subjects": 149,
+  "alzheimer_events": 38,
+  "non_events": 111,
+  "folds": 5,
+  "models": 6,
+  "model_runs_audited": 30,
+  "oof_predictions_audited": 894,
+  "validation_leader": "Fused Cox",
+  "validation_leader_mean": 0.759455,
+  "fused_cox_mean_test_cindex": 0.819948,
+  "clinical_cox_mean_test_cindex": 0.81865,
+  "fused_minus_clinical_cox_test_difference": 0.0012980000000000214,
+  "mri_incremental_value": "NOT_ESTABLISHED",
+  "full_data_refit_independent_test": "NOT_PERFORMED",
+  "test_cindex_aggregation": "Arithmetic mean and SD of five fold-specific test C-indices; not pooled OOF C-index.",
+  "source_evidence": {
+    "model_performance_audit.json": {
+      "path": "/content/adni_mri_preprocessing_batch_v1/derived/model_runs_5fold/model_performance_audit.json",
+      "sha256": "bb1c5fd7221cce290ff5ea90a3f7ccf85df18cd9d372572f9a4b11411cb965e1",
+      "size_bytes": 11700
+    },
+    "paired_model_comparisons.csv": {
+      "path": "/content/adni_mri_preprocessing_batch_v1/derived/model_runs_5fold/paired_model_comparisons.csv",
+      "sha256": "97c2d92e0229c65e59f0593a181cab1297a0f7460a17a7ff16a7e6ead02bf77d",
+      "size_bytes": 399
+    }
+  }
+}
