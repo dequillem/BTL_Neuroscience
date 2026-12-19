@@ -12,7 +12,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import tempfile
 from typing import Sequence
@@ -20,6 +19,11 @@ from typing import Sequence
 import nibabel as nib
 import numpy as np
 import torch
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+from scripts.process_lifecycle import ProcessTimeoutError, run_process_tree
 
 EXPECTED_SCRIPT_SHA256 = (
     "291c253ab2f7c0cbcb84afa769ae10909549537e727db5b92d268754b7cc7871"
@@ -168,15 +172,13 @@ def run_synthstrip(input_path: Path, output_dir: Path, timeout: int) -> int:
     ]
 
     try:
-        result = subprocess.run(
+        result = run_process_tree(
             command,
-            capture_output=True,
-            text=True,
+            cwd=Path.cwd(),
             timeout=timeout,
             env=env,
-            check=False,
         )
-    except subprocess.TimeoutExpired as exc:
+    except ProcessTimeoutError as exc:
         raise RuntimeError("SynthStrip exceeded the configured timeout.") from exc
 
     if result.returncode != 0:
