@@ -1,0 +1,113 @@
+{
+  "expanded_affine": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -96.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -132.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -82.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "expanded_shape": [
+    193,
+    229,
+    197
+  ],
+  "orientation": [
+    "R",
+    "A",
+    "S"
+  ],
+  "original_affine": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -96.0
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -132.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -78.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "original_shape": [
+    193,
+    229,
+    193
+  ],
+  "outputs": {
+    "brain_mask": {
+      "filename": "MNI152NLin2009cSym_brain_mask_expanded_zneg4.nii.gz",
+      "sha256": "4bd8d1623be48dd9938ae0ff1c99e4a596ac51608d50821d858f18906efa23a7"
+    },
+    "t1w": {
+      "filename": "MNI152NLin2009cSym_T1w_expanded_zneg4.nii.gz",
+      "sha256": "f2ce806753b850a5130baa7cc87ed38ca177d710666a72da746deee133dc73f8"
+    }
+  },
+  "padding_axis": "Z",
+  "padding_side": "negative",
+  "padding_value": 0,
+  "padding_voxels": 4,
+  "protocol": "expanded_mni_reference_zneg4",
+  "source": {
+    "brain_mask_filename": "MNI152NLin2009cSym_brain_mask.nii.gz",
+    "brain_mask_sha256": "6fdb662663d5c0a32ae88c51ef126a99de82200f29030a84333c5fcf944d7459",
+    "t1w_filename": "MNI152NLin2009cSym_T1w.nii.gz",
+    "t1w_sha256": "317e112c49d086b971e4a26cba853b041ee210faf750a6fe02e04f15909b6b6b"
+  },
+  "source_notebook_cells": [
+    "CELL 5",
+    "CELL 6",
+    "CELL 7",
+    "CELL BATCH-02"
+  ],
+  "status": "PASS",
+  "template_space": "MNI152NLin2009cSym",
+  "validation": {
+    "geometry": "PASS",
+    "mask_binary": true,
+    "original_mask_region_exact": true,
+    "original_t1w_region_exact": true,
+    "padding_zero": true,
+    "source_geometry": "PASS",
+    "source_hashes": "PASS",
+    "t1w_mask_affine_match": true
+  },
+  "voxel_spacing_mm": [
+    1.0,
+    1.0,
+    1.0
+  ]
+}
