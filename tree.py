@@ -10,7 +10,7 @@ IGNORE = {
     "build",
 }
 
-def print_tree(root: Path, prefix: str = "", max_depth: int = 1, current_depth: int = 1):
+def print_tree(root: Path, prefix: str = "", max_depth: int = 2, current_depth: int = 1):
     # Dừng đệ quy nếu đã vượt quá độ sâu cho phép
     if current_depth > max_depth:
         return
@@ -36,5 +36,5 @@ def print_tree(root: Path, prefix: str = "", max_depth: int = 1, current_depth: 
 if __name__ == "__main__":
     project_dir = Path(".")
     print(f"{project_dir.resolve().name}/")
-    # Truyền max_depth=1 để chỉ lấy cấp đầu tiên
-    print_tree(project_dir, max_depth=1)
+    # Truyền max_depth=2 để lấy cấp đầu tiên và cấp thứ hai
+    print_tree(project_dir, max_depth=2)

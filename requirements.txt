@@ -1,20 +1,40 @@
+# BTL_Neuroscience — direct Python dependencies
+# Verified environment: Windows x86_64, CPython 3.11.9
+# Versions below match the currently tested project .venv.
+
 # Core scientific & tabular ML stack
-numpy>=1.26
-pandas>=2.0
-scipy>=1.13
-scikit-learn>=1.3
-matplotlib>=3.8
-openpyxl>=3.1
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.9.1
+matplotlib==3.11.2
+openpyxl==3.1.5
 
 # Survival analysis
-lifelines>=0.30
+lifelines==0.30.3
 
-# Neuroimaging & MRI preprocessing (NIfTI / MNI152 / ANTsPy)
-nibabel>=5.2
-nilearn>=0.11
-antspyx>=0.6
+# Neuroimaging & MRI preprocessing
+nibabel==5.5.0
+nilearn==0.14.1
+antspyx==0.6.3
 
-# Deep learning (MedicalNet 3D ResNet-18 & DeepSurv)
-# Default pip install pulls CPU PyTorch on Windows. For NVIDIA CUDA 13.0 GPU support, run:
-#   pip install --force-reinstall --no-deps torch --index-url https://download.pytorch.org/whl/cu130
-torch>=2.2
+# Surfa runtime dependencies (also required by the installed Surfa build)
+Pillow==13.0.0
+xxhash==4.1.0
+
+# GPU framework — intentionally installed separately from the CUDA wheel index.
+# Verified in the current .venv: torch==2.14.1+cu130
+# Fresh Windows / CPython 3.11 CUDA 13.0 install:
+#   python -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# Do not install torch from the default PyPI index for this CUDA environment.
+
+# Surfa — intentionally NOT installed through pip on Windows.
+# Verified in the current .venv: surfa==0.6.3
+# Source: conda-forge binary package:
+#   win-64/surfa-0.6.3-py311h17033d2_3.conda
+# SHA256:
+#   4a132e46eb15e137a62218e6b4434288dbfbcea54170d110be2ec77719e33c45
+# The binary's site-packages payload was integrated into this .venv and its
+# image/mesh CPython 3.11 native extensions were import-tested successfully.
+# Do not uncomment `surfa==0.6.3`: the PyPI source distribution requires a
+# Windows C/C++ build toolchain and is not the binary used by this project.
