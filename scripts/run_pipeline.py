@@ -85,6 +85,8 @@ STAGE_RESOURCE_PATHS = {
 SHARED_STAGE_CONFIG_FILES = (
     "scripts/run_pipeline.py",
     "configs/preprocessing_config.json",
+    "scripts/mri_batch_executor.py",
+    "scripts/process_lifecycle.py",
 )
 
 STAGE_RUNTIME_PACKAGES = {
@@ -295,6 +297,11 @@ def safe_count(series):
 def require(condition):
     if not condition:
         raise RuntimeError("Dry-run precondition failed.")
+
+
+def require_execution(condition, message):
+    if not condition:
+        raise RuntimeError(message)
 
 
 
@@ -909,6 +916,11 @@ def main():
         action="store_true",
         help="Run preflight and classify output folders for safe resume; read-only.",
     )
+    modes.add_argument(
+        "--execute-batch",
+        action="store_true",
+        help="Run all verified candidates sequentially after full preflight; explicit opt-in.",
+    )
     args = parser.parse_args()
 
     repo = Path(__file__).resolve().parents[1]
@@ -928,10 +940,11 @@ def main():
         / "ADNI3_baseline_MRI_conversion_manifest_v2.csv"
     )
 
-    nifti_root = (
+    nifti_root_unresolved = (
         data_root / "processed" / "mri" / "nifti"
         / "ADNI3_BASELINE_DOWNLOAD_V1"
-    ).resolve()
+    )
+    nifti_root = nifti_root_unresolved.resolve()
 
     local_appdata = os.environ.get("LOCALAPPDATA")
     require(bool(local_appdata))
@@ -1037,6 +1050,7 @@ def main():
     # resampling provenance, not by printing or hardcoding participant IDs.
     pilot_subjects = set()
     pilot_image_ids = set()
+    pilot_provenance_paths = []
 
     for number in (1, 2):
         provenance_path = (
@@ -1044,6 +1058,7 @@ def main():
             / f"pilot_resample_0{number}"
             / "resampling_provenance.json"
         )
+        pilot_provenance_paths.append(provenance_path)
         require(provenance_path.is_file())
 
         provenance = json.loads(
@@ -1155,6 +1170,219 @@ def main():
         planned_output = batch_root / image_id
         if planned_output.exists():
             collisions += 1
+
+    # ---------- Guarded sequential batch execution ----------
+
+    if args.execute_batch:
+        print("=== GUARDED MRI BATCH EXECUTION ===")
+        for label, path in (
+            ("download manifest", download_path),
+            ("selected manifest", selected_path),
+            ("conversion manifest", conversion_path),
+        ):
+            require_execution(
+                path.is_file()
+                and not path.is_symlink()
+                and not _has_symlink_ancestor(path),
+                f"{label} is missing or unsafe.",
+            )
+        for provenance_path in pilot_provenance_paths:
+            require_execution(
+                provenance_path.is_file()
+                and not provenance_path.is_symlink()
+                and not _has_symlink_ancestor(provenance_path),
+                "Pilot provenance path is missing or unsafe.",
+            )
+        require_execution(
+            not _has_symlink_ancestor(nifti_root_unresolved),
+            "Native MRI input root is unsafe.",
+        )
+        require_execution(
+            not _has_symlink_ancestor(pilot_root)
+            and not _has_symlink_ancestor(batch_root),
+            "Batch output root has a symbolic-link ancestor.",
+        )
+        if batch_root.exists() or batch_root.is_symlink():
+            require_execution(
+                not batch_root.is_symlink() and batch_root.is_dir(),
+                "Batch output root is missing or unsafe.",
+            )
+        require_execution(
+            len(candidates) == EXPECTED_CANDIDATES,
+            "Candidate count is not the approved 147.",
+        )
+        require_execution(
+            candidates["image_id"].is_unique,
+            "Duplicate candidate identifier detected.",
+        )
+        require_execution(
+            not candidates["output_sha256"].str.lower().duplicated().any(),
+            "Duplicate candidate source hash detected.",
+        )
+        for _, row in candidates.iterrows():
+            image_id = str(row["image_id"])
+            require_execution(
+                bool(re.fullmatch(r"[A-Za-z0-9_-]+", image_id)),
+                "Candidate identifier is invalid.",
+            )
+            require_execution(
+                row["selection_rule_status"] == APPROVED_RULE,
+                "Candidate selection metadata is invalid.",
+            )
+            require_execution(
+                bool(row["subject_consistent"]),
+                "Candidate subject metadata is inconsistent.",
+            )
+            require_execution(
+                row["conversion_status"] == "CONVERTED"
+                and row["validation_status"] == "PASS",
+                "Candidate conversion metadata is invalid.",
+            )
+            require_execution(
+                row["series_type"] == "T1w"
+                and row["mri_protocol_phase"] == "ADNI3"
+                and row["acquisition_type"] == "3D",
+                "Candidate series metadata is invalid.",
+            )
+            expected_hash = str(row["output_sha256"]).lower()
+            require_execution(
+                bool(re.fullmatch(r"[0-9a-f]{64}", expected_hash)),
+                "Candidate source hash is invalid.",
+            )
+            expected_source = (
+                nifti_root_unresolved / image_id / "volume.nii.gz"
+            )
+            require_execution(
+                not expected_source.is_symlink()
+                and not _has_symlink_ancestor(expected_source.parent),
+                "Candidate source path is a symbolic link or unsafe.",
+            )
+            require_execution(
+                expected_source.is_file(),
+                "Candidate source file is missing.",
+            )
+            raw_manifest_path = Path(row["nifti_path"])
+            if not raw_manifest_path.is_absolute():
+                raw_manifest_path = repo / raw_manifest_path
+            require_execution(
+                not raw_manifest_path.is_symlink()
+                and not _has_symlink_ancestor(raw_manifest_path),
+                "Candidate manifest source path is unsafe.",
+            )
+            resolve_candidate_nifti(repo, nifti_root, row)
+
+        metrics = run_source_preflight(candidates, repo, nifti_root)
+        print(f"Candidate count: {metrics['total']}")
+        print(
+            "Native NIfTI SHA256 verified: "
+            f"{metrics['hash_ok']}/{metrics['total']}"
+        )
+        print(
+            "NIfTI header geometry verified: "
+            f"{metrics['header_ok']}/{metrics['total']}"
+        )
+        print(
+            "Series metadata verified (T1w/ADNI3/3D): "
+            f"{metrics['metadata_ok']}/{metrics['total']}"
+        )
+        require_execution(
+            metrics["total"] == EXPECTED_CANDIDATES
+            and metrics["hash_ok"] == EXPECTED_CANDIDATES
+            and metrics["header_ok"] == EXPECTED_CANDIDATES
+            and metrics["metadata_ok"] == EXPECTED_CANDIDATES,
+            "Batch source preflight failed.",
+        )
+
+        expected_config_hashes = compute_stage_config_hashes(repo)
+        require_execution(
+            isinstance(expected_config_hashes, dict)
+            and set(expected_config_hashes) == set(STAGE_ARTIFACTS)
+            and all(
+                _valid_sha256(value)
+                for value in expected_config_hashes.values()
+            ),
+            "Stage configuration fingerprints are incomplete or invalid.",
+        )
+        shared_relative_paths = list(SHARED_STAGE_CONFIG_FILES)
+        for values in STAGE_IMPLEMENTATION_FILES.values():
+            shared_relative_paths.extend(values)
+        for values in STAGE_RESOURCE_PATHS.values():
+            shared_relative_paths.extend(values)
+        for relative in shared_relative_paths:
+            resource_path = repo / relative
+            require_execution(
+                not _has_symlink_ancestor(resource_path),
+                "Shared stage resource path is unsafe.",
+            )
+            require_execution(
+                resource_path.exists(),
+                "Shared stage resource is missing.",
+            )
+
+        repo_str = str(repo)
+        if repo_str not in sys.path:
+            sys.path.insert(0, repo_str)
+        from scripts.mri_batch_executor import (
+            execute_batch,
+            validate_batch_output_plan,
+        )
+
+        candidate_records = [
+            {
+                "image_id": str(row["image_id"]),
+                "source_hash": str(row["output_sha256"]).lower(),
+            }
+            for _, row in candidates.iterrows()
+        ]
+        state_counts = validate_batch_output_plan(
+            candidate_records,
+            batch_root=batch_root,
+            expected_config_hashes=expected_config_hashes,
+        )
+        for label in (
+            "NEW",
+            "RESUME_FROM_SYNTHSTRIP",
+            "RESUME_FROM_PCA_R04",
+            "RESUME_FROM_RESAMPLE",
+            "RESUME_FROM_ZSCORE_CROP",
+            "RESUME_FROM_MEDICALNET",
+            "COMPLETE_VERIFIED",
+        ):
+            print(f"{label}: {state_counts.get(label, 0)}")
+        print(
+            "Current stage implementation/config fingerprints: "
+            f"{len(expected_config_hashes)}/{len(STAGE_ARTIFACTS)}"
+        )
+        print("Voxel data loaded: NO")
+        print("Preprocessing performed: NO")
+        print("Files modified during preflight: NO")
+        print("Directories created during preflight: NO")
+        print("Participant identifiers printed: NO")
+        print("Batch execution preflight: PASS", flush=True)
+
+        def _progress(index, total, status):
+            print(f"Batch progress: {index}/{total} ({status})", flush=True)
+
+        summary = execute_batch(
+            candidate_records,
+            repo=repo,
+            nifti_root=nifti_root,
+            batch_root=batch_root,
+            expected_config_hashes=expected_config_hashes,
+            progress_callback=_progress,
+        )
+        print("\n=== AGGREGATE MRI BATCH RESULT ===")
+        print(f"Total candidates: {summary['total']}")
+        print(f"Completed verified: {summary['completed']}")
+        print(f"Failed: {summary['failed']}")
+        for name, count in sorted(summary.get("failure_types", {}).items()):
+            print(f"Failure type {name}: {count}")
+        print("Participant identifiers printed: NO")
+        print("Processing finished: YES")
+        if summary["failed"] or summary["completed"] != summary["total"]:
+            raise RuntimeError("Batch execution finished with failed candidates.")
+        print("MRI BATCH EXECUTION: COMPLETE")
+        return
 
     # ---------- Read-only execution preflight / resume inspection ----------
 
@@ -1279,6 +1507,9 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except KeyboardInterrupt:
+        print("PIPELINE INTERRUPTED: KeyboardInterrupt")
+        sys.exit(130)
     except Exception as exc:
         # Deliberately omit exception details to avoid leaking paths or IDs.
         print(f"PIPELINE CHECK BLOCKED: {type(exc).__name__}")
