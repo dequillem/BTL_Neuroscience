@@ -22,11 +22,17 @@ except ModuleNotFoundError:
     sys.modules["nibabel"] = types.ModuleType("nibabel")
 
 from scripts.run_pipeline import (
+    GPU_RUNTIME_STAGES,
+    SHARED_STAGE_CONFIG_FILES,
     STAGE_ARTIFACTS,
+    STAGE_IMPLEMENTATION_FILES,
+    STAGE_RESOURCE_PATHS,
+    STAGE_RUNTIME_PACKAGES,
     STAGE_STATE_FILENAME,
     atomic_write_json,
     classify_resume_states,
     commit_stage_checkpoint,
+    compute_stage_config_hashes,
     inspect_stage_resume_state,
 )
 
@@ -215,6 +221,90 @@ class StageResumeTests(unittest.TestCase):
         atomic_write_json(target, {"ok": True})
         self.assertEqual(json.loads(target.read_text(encoding="utf-8")), {"ok": True})
         self.assertFalse(target.with_name(target.name + ".tmp").exists())
+
+
+class RuntimeFingerprintTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix="btl_runtime_fingerprint_test_")
+        self.repo = Path(self.temp.name)
+        self._create_dependency_tree()
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def _create_dependency_tree(self):
+        relative_paths = set(SHARED_STAGE_CONFIG_FILES)
+        for values in STAGE_IMPLEMENTATION_FILES.values():
+            relative_paths.update(values)
+        for values in STAGE_RESOURCE_PATHS.values():
+            relative_paths.update(values)
+
+        for relative in sorted(relative_paths):
+            path = self.repo / relative
+            if relative == "assets/public/synthstrip":
+                path.mkdir(parents=True, exist_ok=True)
+                (path / "synthetic_asset.bin").write_bytes(b"synthetic-runtime-test")
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(f"synthetic:{relative}".encode("utf-8"))
+
+    def _runtime_metadata(self):
+        metadata = {}
+        for stage_name, packages in STAGE_RUNTIME_PACKAGES.items():
+            cuda = None
+            if stage_name in GPU_RUNTIME_STAGES:
+                cuda = {
+                    "pytorch_cuda_build": "13.0",
+                    "cuda_runtime_initialized": True,
+                    "gpu_name": "Synthetic GPU",
+                    "gpu_capability": [8, 6],
+                    "gpu_total_memory_bytes": 4_000_000_000,
+                }
+            metadata[stage_name] = {
+                "python_version": "3.11.9",
+                "packages": {package: "1.0.0" for package in packages},
+                "cuda": cuda,
+            }
+        return metadata
+
+    def test_unique_package_version_changes_only_owning_stage_fingerprint(self):
+        baseline_metadata = self._runtime_metadata()
+        baseline = compute_stage_config_hashes(self.repo, baseline_metadata)
+
+        changed_metadata = self._runtime_metadata()
+        changed_metadata["synthstrip"]["packages"]["xxhash"] = "2.0.0"
+        changed = compute_stage_config_hashes(self.repo, changed_metadata)
+
+        self.assertNotEqual(baseline["synthstrip"], changed["synthstrip"])
+        for stage_name in STAGE_IMPLEMENTATION_FILES:
+            if stage_name != "synthstrip":
+                self.assertEqual(baseline[stage_name], changed[stage_name])
+
+    def test_gpu_runtime_change_only_changes_the_stage_whose_runtime_changed(self):
+        baseline_metadata = self._runtime_metadata()
+        baseline = compute_stage_config_hashes(self.repo, baseline_metadata)
+
+        changed_metadata = self._runtime_metadata()
+        changed_metadata["medicalnet"]["cuda"]["gpu_name"] = "Different Synthetic GPU"
+        changed = compute_stage_config_hashes(self.repo, changed_metadata)
+
+        self.assertNotEqual(baseline["medicalnet"], changed["medicalnet"])
+        for stage_name in STAGE_IMPLEMENTATION_FILES:
+            if stage_name != "medicalnet":
+                self.assertEqual(baseline[stage_name], changed[stage_name])
+
+    def test_missing_required_package_version_fails_closed(self):
+        metadata = self._runtime_metadata()
+        del metadata["resample"]["packages"]["scipy"]
+        with self.assertRaises(RuntimeError):
+            compute_stage_config_hashes(self.repo, metadata)
+
+    def test_missing_required_cuda_metadata_fails_closed(self):
+        metadata = self._runtime_metadata()
+        metadata["synthstrip"]["cuda"] = None
+        with self.assertRaises(RuntimeError):
+            compute_stage_config_hashes(self.repo, metadata)
+
 
 
 if __name__ == "__main__":

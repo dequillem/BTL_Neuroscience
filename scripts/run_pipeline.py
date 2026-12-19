@@ -1,7 +1,9 @@
 import argparse
+from importlib import metadata as importlib_metadata
 import hashlib
 import json
 import os
+import platform
 import re
 import sys
 from pathlib import Path
@@ -85,6 +87,18 @@ SHARED_STAGE_CONFIG_FILES = (
     "configs/preprocessing_config.json",
 )
 
+STAGE_RUNTIME_PACKAGES = {
+    # pandas is imported by the shared runner for manifest handling, so it is
+    # a common dependency of every stage fingerprint.
+    "synthstrip": ("pandas", "numpy", "scipy", "nibabel", "torch", "surfa", "Pillow", "xxhash"),
+    "pca_r04": ("pandas", "numpy", "nibabel"),
+    "resample": ("pandas", "numpy", "scipy", "nibabel"),
+    "zscore_crop": ("pandas", "numpy", "nibabel"),
+    "medicalnet": ("pandas", "numpy", "nibabel", "torch"),
+}
+GPU_RUNTIME_STAGES = frozenset(("synthstrip", "medicalnet"))
+
+
 
 def sha256_file(path):
     h = hashlib.sha256()
@@ -122,11 +136,135 @@ def _hash_dependency_path(path):
     return digest.hexdigest()
 
 
-def compute_stage_config_hashes(repo):
-    """Fingerprint runner, config, implementation and fixed model/reference assets."""
+def collect_stage_runtime_metadata(stage_name):
+    """Collect only the runtime dependencies that can affect this stage."""
+    if stage_name not in STAGE_RUNTIME_PACKAGES:
+        raise RuntimeError("Unknown pipeline stage for runtime fingerprinting.")
+
+    package_versions = {}
+    for distribution in STAGE_RUNTIME_PACKAGES[stage_name]:
+        try:
+            package_versions[distribution] = importlib_metadata.version(distribution)
+        except importlib_metadata.PackageNotFoundError as exc:
+            raise RuntimeError(
+                f"Required runtime dependency is missing for stage '{stage_name}'."
+            ) from exc
+
+    cuda_metadata = None
+    if stage_name in GPU_RUNTIME_STAGES:
+        try:
+            import torch
+        except ImportError as exc:
+            raise RuntimeError(
+                f"PyTorch is unavailable for GPU stage '{stage_name}'."
+            ) from exc
+
+        if not torch.cuda.is_available():
+            raise RuntimeError(
+                f"CUDA is required but unavailable for stage '{stage_name}'."
+            )
+        if not isinstance(torch.version.cuda, str) or not torch.version.cuda:
+            raise RuntimeError("PyTorch CUDA build version is unavailable.")
+
+        device_index = int(torch.cuda.current_device())
+        properties = torch.cuda.get_device_properties(device_index)
+        capability = torch.cuda.get_device_capability(device_index)
+        gpu_name = str(torch.cuda.get_device_name(device_index)).strip()
+        total_memory = int(properties.total_memory)
+        if not gpu_name or total_memory <= 0:
+            raise RuntimeError("CUDA device metadata is incomplete.")
+
+        cuda_metadata = {
+            "pytorch_cuda_build": str(torch.version.cuda),
+            "cuda_runtime_initialized": bool(torch.cuda.is_initialized()),
+            "gpu_name": gpu_name,
+            "gpu_capability": [int(capability[0]), int(capability[1])],
+            "gpu_total_memory_bytes": total_memory,
+        }
+
+    metadata = {
+        "python_version": str(platform.python_version()),
+        "packages": package_versions,
+        "cuda": cuda_metadata,
+    }
+    _validate_stage_runtime_metadata(stage_name, metadata)
+    return metadata
+
+
+def _validate_stage_runtime_metadata(stage_name, metadata):
+    """Fail closed when any required stage runtime value is absent or invalid."""
+    if stage_name not in STAGE_RUNTIME_PACKAGES:
+        raise RuntimeError("Unknown pipeline stage for runtime fingerprinting.")
+    if not isinstance(metadata, dict):
+        raise RuntimeError("Stage runtime metadata must be a mapping.")
+    if set(metadata) != {"python_version", "packages", "cuda"}:
+        raise RuntimeError("Stage runtime metadata has missing or unexpected fields.")
+
+    python_version = metadata.get("python_version")
+    if not isinstance(python_version, str) or not python_version.strip():
+        raise RuntimeError("Python runtime version is missing.")
+
+    packages = metadata.get("packages")
+    required_packages = set(STAGE_RUNTIME_PACKAGES[stage_name])
+    if not isinstance(packages, dict) or set(packages) != required_packages:
+        raise RuntimeError("Required package-version metadata is incomplete.")
+    if any(not isinstance(value, str) or not value.strip() for value in packages.values()):
+        raise RuntimeError("A required package version is missing.")
+
+    cuda = metadata.get("cuda")
+    if stage_name in GPU_RUNTIME_STAGES:
+        required_cuda_fields = {
+            "pytorch_cuda_build",
+            "cuda_runtime_initialized",
+            "gpu_name",
+            "gpu_capability",
+            "gpu_total_memory_bytes",
+        }
+        if not isinstance(cuda, dict) or set(cuda) != required_cuda_fields:
+            raise RuntimeError("Required CUDA/GPU runtime metadata is incomplete.")
+        if not isinstance(cuda["pytorch_cuda_build"], str) or not cuda["pytorch_cuda_build"].strip():
+            raise RuntimeError("PyTorch CUDA build version is missing.")
+        if cuda["cuda_runtime_initialized"] is not True:
+            raise RuntimeError("CUDA runtime is not initialized.")
+        if not isinstance(cuda["gpu_name"], str) or not cuda["gpu_name"].strip():
+            raise RuntimeError("GPU name is missing.")
+        capability = cuda["gpu_capability"]
+        if (
+            not isinstance(capability, list)
+            or len(capability) != 2
+            or any(type(value) is not int or value < 0 for value in capability)
+        ):
+            raise RuntimeError("GPU compute capability is invalid.")
+        if type(cuda["gpu_total_memory_bytes"]) is not int or cuda["gpu_total_memory_bytes"] <= 0:
+            raise RuntimeError("GPU memory metadata is invalid.")
+    elif cuda is not None:
+        raise RuntimeError("Unexpected CUDA metadata for a non-GPU stage.")
+
+    # Ensure all values can be serialized deterministically as JSON.
+    try:
+        json.dumps(metadata, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("Stage runtime metadata is not deterministic JSON.") from exc
+
+
+def compute_stage_config_hashes(repo, runtime_metadata_by_stage=None):
+    """Fingerprint runner, config, implementation, assets and stage runtime."""
     repo = Path(repo).resolve()
+    if runtime_metadata_by_stage is None:
+        runtime_metadata_by_stage = {
+            stage_name: collect_stage_runtime_metadata(stage_name)
+            for stage_name in STAGE_IMPLEMENTATION_FILES
+        }
+    if (
+        not isinstance(runtime_metadata_by_stage, dict)
+        or set(runtime_metadata_by_stage) != set(STAGE_IMPLEMENTATION_FILES)
+    ):
+        raise RuntimeError("Runtime metadata must cover every pipeline stage exactly once.")
+
     fingerprints = {}
     for stage_name, implementation_files in STAGE_IMPLEMENTATION_FILES.items():
+        runtime_metadata = runtime_metadata_by_stage[stage_name]
+        _validate_stage_runtime_metadata(stage_name, runtime_metadata)
         relative_files = (
             SHARED_STAGE_CONFIG_FILES
             + implementation_files
@@ -137,9 +275,14 @@ def compute_stage_config_hashes(repo):
             path = repo / relative
             dependency_hashes[relative] = _hash_dependency_path(path)
         canonical = json.dumps(
-            {"stage": stage_name, "dependencies": dependency_hashes},
+            {
+                "stage": stage_name,
+                "dependencies": dependency_hashes,
+                "runtime": runtime_metadata,
+            },
             sort_keys=True,
             separators=(",", ":"),
+            allow_nan=False,
         ).encode("utf-8")
         fingerprints[stage_name] = hashlib.sha256(canonical).hexdigest()
     return fingerprints

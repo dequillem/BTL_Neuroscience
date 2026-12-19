@@ -6,7 +6,7 @@
         "shape": [
             193,
             229,
-            193
+            197
         ],
         "orientation": [
             "R",
@@ -30,7 +30,7 @@
                 0,
                 0,
                 1,
-                -78
+                -82
             ],
             [
                 0,
@@ -41,31 +41,21 @@
         ]
     },
     "crop": {
-        "status": "candidate_v1_not_final",
+        "status": "final_validated_v2",
         "start": [
             14,
-            15,
+            12,
             0
         ],
         "stop_exclusive": [
             179,
-            216,
-            171
+            217,
+            175
         ],
         "shape": [
             165,
-            201,
-            171
-        ],
-        "low_margin_voxels": [
-            10,
-            10,
-            6
-        ],
-        "high_margin_voxels": [
-            10,
-            10,
-            10
+            205,
+            175
         ],
         "affine": [
             [
@@ -78,13 +68,13 @@
                 0,
                 1,
                 0,
-                -117
+                -120
             ],
             [
                 0,
                 0,
                 1,
-                -78
+                -82
             ],
             [
                 0,
@@ -92,13 +82,30 @@
                 0,
                 1
             ]
-        ]
+        ],
+        "name": "Fixed Crop v2",
+        "legacy_candidate_v1_metadata": {
+            "source_status": "candidate_v1_not_final",
+            "low_margin_voxels": [
+                10,
+                10,
+                6
+            ],
+            "high_margin_voxels": [
+                10,
+                10,
+                10
+            ]
+        }
     },
     "intensity_normalization": {
         "method": "mask_based_zscore",
         "background": 0,
         "clipping": null,
-        "dtype": "float32"
+        "dtype": "float32",
+        "scope": "resampled_subject_mask_only",
+        "statistics_dtype": "float64",
+        "ddof": 0
     },
     "medicalnet": {
         "architecture": "3D ResNet-18",
@@ -112,10 +119,12 @@
         "source_commit": "20f76aaab5cac8056eaf50b79ed97c09dbfbd3bd"
     },
     "synthstrip": {
-        "mode": "CPU",
+        "mode": "GPU",
         "default_csf_behavior": true,
         "source_commit": "0fab30a644f9576fdb69bc586b1f2fd2890b6151",
-        "model_sha256": "37417f802196186441aae3e7f385d94f8a98c64a88acaeaa2723af995c653e33"
+        "model_sha256": "37417f802196186441aae3e7f385d94f8a98c64a88acaeaa2723af995c653e33",
+        "gpu_flag": "--gpu",
+        "script_sha256": "291c253ab2f7c0cbcb84afa769ae10909549537e727db5b92d268754b7cc7871"
     },
     "data_policy": {
         "contains_adni_data": false,
