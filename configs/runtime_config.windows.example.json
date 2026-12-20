@@ -1,0 +1,16 @@
+{
+  "repo_root": ".",
+  "input_root": "data/processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1",
+  "manifest_root": "data/manifests/mri",
+  "output_root": "%LOCALAPPDATA%/BTL_Neuroscience/adni_mri",
+  "batch_namespace": "portable_pilot_v1",
+  "temp_dir": "%TEMP%/BTL_Neuroscience",
+  "synthstrip_assets_dir": "assets/public/synthstrip",
+  "synthstrip_runtime_dir": "%LOCALAPPDATA%/BTL_Neuroscience/portable_synthstrip_runtime",
+  "reference_dir": "data/reference",
+  "medicalnet_checkpoint": "results/pretrained_weights/resnet_18_23dataset.pth",
+  "device": "cuda",
+  "require_gpu": true,
+  "protect_production_batch": true,
+  "pilot_provenance_root": "%LOCALAPPDATA%/BTL_Neuroscience/adni_mri"
+}
