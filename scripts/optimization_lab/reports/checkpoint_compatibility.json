@@ -1,0 +1,63 @@
+{
+  "fingerprints": {
+    "baseline_report_config_hashes_match_current": true,
+    "live_config_hashes_current": {
+      "medicalnet": "f60cc97df47f4c60f4213fdf692f20a3541ba73935857ec79232ee040aaae03b",
+      "pca_r04": "8cc6d70fb175595611511b115ceb8471d6f1a07bb4f28b472b8def3ecd8a9986",
+      "resample": "8036d3d689d52fc3fb7a398469c84689f20ec272d0b6369ada7cbb7e2230edd5",
+      "synthstrip": "7d204191ef9c4dda4a7548a4603115115b654ebd7c9c8a2dd4c98442e8ed41c2",
+      "zscore_crop": "dbf9899b82b3fd7592799e37865af837b7bbdeecd1ceaa777c02455e59c57a7f"
+    },
+    "live_existing_batch_v1_unchanged": true,
+    "live_medicalnet_fingerprint_inputs": [
+      "scripts/run_pipeline.py",
+      "configs/preprocessing_config.json",
+      "scripts/mri_batch_executor.py",
+      "scripts/process_lifecycle.py",
+      "scripts/feature_extraction/extract_medicalnet_embeddings.py",
+      "scripts/feature_extraction/load_medicalnet.py",
+      "results/pretrained_weights/resnet_18_23dataset.pth"
+    ],
+    "optimized_report_config_hashes_match_current": true,
+    "worker_covered_by_live_fingerprint": false,
+    "worker_sha256": "8b9b9949c75d74a160bef773b772bb58bbecc5ec336f0ec977f3d640076f7bb0"
+  },
+  "format_compatibility_proven": true,
+  "isolated_benchmark_checkpoints": {
+    "baseline_completed_stages": [
+      "synthstrip",
+      "pca_r04",
+      "resample",
+      "zscore_crop",
+      "medicalnet"
+    ],
+    "baseline_resume_state": "COMPLETE_VERIFIED",
+    "baseline_state_status": "COMPLETE",
+    "current_medicalnet_config_sha256": "f60cc97df47f4c60f4213fdf692f20a3541ba73935857ec79232ee040aaae03b",
+    "optimized_artifacts_pass_live_validation": true,
+    "optimized_committed_with_unmodified_live_validator_and_commit": true,
+    "optimized_completed_stages": [
+      "synthstrip",
+      "pca_r04",
+      "resample",
+      "zscore_crop",
+      "medicalnet"
+    ],
+    "optimized_resume_state": "COMPLETE_VERIFIED",
+    "optimized_stage_config_sha256": "f60cc97df47f4c60f4213fdf692f20a3541ba73935857ec79232ee040aaae03b",
+    "optimized_state_status": "COMPLETE"
+  },
+  "production_fingerprint_compatibility_proven": false,
+  "production_integration": {
+    "blocking_findings": [
+      "The live medicalnet fingerprint covers only the original extract/load scripts and checkpoint, not the new optimization worker.",
+      "Any change to scripts/run_pipeline.py or scripts/mri_batch_executor.py changes shared stage fingerprints for every stage and would invalidate the three existing COMPLETE_VERIFIED batch_v1 checkpoints.",
+      "Simply rewriting existing checkpoint fingerprints or committing worker outputs under an unmodified fingerprint would weaken provenance and is not permitted."
+    ],
+    "live_pipeline_integrated": false,
+    "production_ready_as_drop_in": false,
+    "recommendation": "Keep the optimized worker isolated from the live batch pipeline. Do not resume or rewrite batch_v1 with it. If adoption is later desired, require explicit user-approved fingerprint/checkpoint migration and revalidation plan."
+  },
+  "schema_version": "OPTIMIZATION_LAB_CHECKPOINT_COMPATIBILITY_V1",
+  "state_schema_version": "BTL_ADNI_MRI_STAGE_STATE_V1"
+}

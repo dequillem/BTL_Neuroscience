@@ -1,0 +1,391 @@
+{
+  "config_hashes": {
+    "medicalnet": "f60cc97df47f4c60f4213fdf692f20a3541ba73935857ec79232ee040aaae03b",
+    "pca_r04": "8cc6d70fb175595611511b115ceb8471d6f1a07bb4f28b472b8def3ecd8a9986",
+    "resample": "8036d3d689d52fc3fb7a398469c84689f20ec272d0b6369ada7cbb7e2230edd5",
+    "synthstrip": "7d204191ef9c4dda4a7548a4603115115b654ebd7c9c8a2dd4c98442e8ed41c2",
+    "zscore_crop": "dbf9899b82b3fd7592799e37865af837b7bbdeecd1ceaa777c02455e59c57a7f"
+  },
+  "environment": {
+    "packages": {
+      "nibabel": "5.5.0",
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "surfa": "0.6.3",
+      "torch": "2.14.1+cu130"
+    },
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  },
+  "generated_at_unix": 1797742415.2979205,
+  "isolated_output_label": "benchmark_v1/baseline",
+  "live_checkpoint_state": "COMPLETE_VERIFIED",
+  "live_pipeline_integrated": false,
+  "mode": "baseline",
+  "mri_count": 1,
+  "optimization_lab_medicalnet_checkpoint": null,
+  "selection": {
+    "complete_verified_count": 3,
+    "schema_version": "OPTIMIZATION_LAB_SELECTION_V1",
+    "selected_source_sha256": "08d378b488e578343fb9f7acb56e731795fd11b28722adf2acf94a8119999d92"
+  },
+  "source_hash_verification_seconds": 0.011570399999982328,
+  "source_sha256": "08d378b488e578343fb9f7acb56e731795fd11b28722adf2acf94a8119999d92",
+  "stages": [
+    {
+      "artifact_sha256": {
+        "synthstrip/brain_mask.nii.gz": "7389aec621b8107a7d34158a27379bf2cfa26e0f6e941c5dc9fd3798afe77564",
+        "synthstrip/stripped.nii.gz": "f35ef51046b96d40f91a7b8f8225ad05b0183c967c1a9b88b242d19269317354"
+      },
+      "checkpoint_commit_seconds": 0.026975500000844477,
+      "command_build_seconds": 0.0015521999994234648,
+      "gpu_peak_allocated_gib": null,
+      "gpu_peak_reserved_gib": null,
+      "input_hash_seconds": 0.01134509999974398,
+      "optimization_worker_sha256": null,
+      "resources": {
+        "duration_seconds": 644.7979503999995,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 3.407238006591797,
+            "last": 3.0030441284179688,
+            "max": 3.417247772216797,
+            "mean": 0.2611943000540583,
+            "min": 0.04306793212890625
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 0.5927619934082031,
+            "last": 0.9969558715820312,
+            "max": 3.9569320678710938,
+            "mean": 3.738805699945942,
+            "min": 0.5827522277832031
+          },
+          "temperature_c": {
+            "first": 67.0,
+            "last": 85.0,
+            "max": 88.0,
+            "mean": 85.22352465642683,
+            "min": 67.0
+          },
+          "utilization_gpu_pct": {
+            "first": 36.0,
+            "last": 42.0,
+            "max": 100.0,
+            "mean": 96.70654810024253,
+            "min": 0.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 2474,
+        "system_memory": {
+          "available_gib": {
+            "first": 2.6101951599121094,
+            "last": 6.527671813964844,
+            "max": 6.527671813964844,
+            "mean": 2.0437128827180606,
+            "min": 0.00107574462890625
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 13.048377990722656,
+            "last": 9.130901336669922,
+            "max": 15.65749740600586,
+            "mean": 13.614860267916704,
+            "min": 9.130901336669922
+          }
+        }
+      },
+      "source_recheck_seconds": 0.01030229999923904,
+      "stage": "synthstrip",
+      "stage_process_seconds": 644.7960435000005,
+      "stage_total_seconds": 645.1273911999997,
+      "validation_seconds": 0.21851749999950698
+    },
+    {
+      "artifact_sha256": {
+        "pca_r04/pca_r04_provenance.json": "88fa73356f16b0b789410bddb666a192e76b52ce2f59c7aba1bf7de8a5ccadc9",
+        "pca_r04/r04_subject_to_fixed_ras.npy": "719c5a4b9ed701931e4caed107f911196c8e60550b1204aadb6a2cf4b7d9823f"
+      },
+      "checkpoint_commit_seconds": 0.04108810000070662,
+      "command_build_seconds": 0.002686100000573788,
+      "gpu_peak_allocated_gib": null,
+      "gpu_peak_reserved_gib": null,
+      "input_hash_seconds": 0.028186499999719672,
+      "optimization_worker_sha256": null,
+      "resources": {
+        "duration_seconds": 2.2080987000008463,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 3.0445480346679688,
+            "last": 3.0605392456054688,
+            "max": 3.0605392456054688,
+            "mean": 3.049082946777344,
+            "min": 3.0138473510742188
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 0.9554519653320312,
+            "last": 0.9394607543945312,
+            "max": 0.9861526489257812,
+            "mean": 0.9509170532226563,
+            "min": 0.9394607543945312
+          },
+          "temperature_c": {
+            "first": 86.0,
+            "last": 86.0,
+            "max": 87.0,
+            "mean": 86.6,
+            "min": 86.0
+          },
+          "utilization_gpu_pct": {
+            "first": 39.0,
+            "last": 41.0,
+            "max": 46.0,
+            "mean": 38.7,
+            "min": 23.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 10,
+        "system_memory": {
+          "available_gib": {
+            "first": 6.514842987060547,
+            "last": 6.567710876464844,
+            "max": 6.567710876464844,
+            "mean": 6.483510971069336,
+            "min": 6.4254608154296875
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 9.143730163574219,
+            "last": 9.090862274169922,
+            "max": 9.233112335205078,
+            "mean": 9.17506217956543,
+            "min": 9.090862274169922
+          }
+        }
+      },
+      "source_recheck_seconds": 0.0,
+      "stage": "pca_r04",
+      "stage_process_seconds": 2.205348999999842,
+      "stage_total_seconds": 2.3463155000008555,
+      "validation_seconds": 0.03330970000024536
+    },
+    {
+      "artifact_sha256": {
+        "resample/resampled_brain_mask.nii.gz": "53120776ec8a58013d6a548a271313ede4b5750bdb59edc5113d422f4a8c77c1",
+        "resample/resampled_intensity.nii.gz": "c310ddada8444ba65c30624826aa2988a6a17b83eb508762a77416488149b017",
+        "resample/resampling_provenance.json": "56570a0db0bde2923a3dd79bfa2d7e61615ecfc83408fa94ad8eaefd9ea16425"
+      },
+      "checkpoint_commit_seconds": 0.08494109999992361,
+      "command_build_seconds": 0.002007499999308493,
+      "gpu_peak_allocated_gib": null,
+      "gpu_peak_reserved_gib": null,
+      "input_hash_seconds": 0.020477399999435875,
+      "optimization_worker_sha256": null,
+      "resources": {
+        "duration_seconds": 7.164058999998815,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 3.0605392456054688,
+            "last": 3.0100631713867188,
+            "max": 3.0715255737304688,
+            "mean": 3.0425664967504042,
+            "min": 2.9686508178710938
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 0.9394607543945312,
+            "last": 0.9899368286132812,
+            "max": 1.0313491821289062,
+            "mean": 0.9574335032495959,
+            "min": 0.9284744262695312
+          },
+          "temperature_c": {
+            "first": 86.0,
+            "last": 85.0,
+            "max": 87.0,
+            "mean": 85.27586206896552,
+            "min": 84.0
+          },
+          "utilization_gpu_pct": {
+            "first": 41.0,
+            "last": 33.0,
+            "max": 49.0,
+            "mean": 37.37931034482759,
+            "min": 23.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 29,
+        "system_memory": {
+          "available_gib": {
+            "first": 6.5659637451171875,
+            "last": 6.483478546142578,
+            "max": 6.570049285888672,
+            "mean": 6.417341955776872,
+            "min": 6.323123931884766
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 9.092609405517578,
+            "last": 9.175094604492188,
+            "max": 9.33544921875,
+            "mean": 9.241231194857892,
+            "min": 9.088523864746094
+          }
+        }
+      },
+      "source_recheck_seconds": 0.009425099999134545,
+      "stage": "resample",
+      "stage_process_seconds": 7.161936200000127,
+      "stage_total_seconds": 7.789823099999921,
+      "validation_seconds": 0.48983269999916956
+    },
+    {
+      "artifact_sha256": {
+        "zscore_crop/cropped_brain_mask.nii.gz": "e841deeccadb16c1aaac4feb55dc97bdd8b112c352b9fbe5b65367b1b3517be7",
+        "zscore_crop/preprocessed.nii.gz": "bd3cebaed4d2f1ef5596fd0ba04263d117c61ee5e098c049e7962d668be19f29",
+        "zscore_crop/zscore_crop_provenance.json": "74a75316bad1ad88c923fba6ec0e384c17caa9bae4c3b07e7c876fdb1e417ab4"
+      },
+      "checkpoint_commit_seconds": 0.10374049999882118,
+      "command_build_seconds": 0.002025800000410527,
+      "gpu_peak_allocated_gib": null,
+      "gpu_peak_reserved_gib": null,
+      "input_hash_seconds": 0.05346280000048864,
+      "optimization_worker_sha256": null,
+      "resources": {
+        "duration_seconds": 2.5479847000005975,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 3.0711593627929688,
+            "last": 3.0623092651367188,
+            "max": 3.0715255737304688,
+            "mean": 3.055822892622514,
+            "min": 3.0270919799804688
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 0.9288406372070312,
+            "last": 0.9376907348632812,
+            "max": 0.9729080200195312,
+            "mean": 0.9441771073774858,
+            "min": 0.9284744262695312
+          },
+          "temperature_c": {
+            "first": 85.0,
+            "last": 84.0,
+            "max": 85.0,
+            "mean": 84.9090909090909,
+            "min": 84.0
+          },
+          "utilization_gpu_pct": {
+            "first": 33.0,
+            "last": 32.0,
+            "max": 38.0,
+            "mean": 32.90909090909091,
+            "min": 26.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 11,
+        "system_memory": {
+          "available_gib": {
+            "first": 6.509944915771484,
+            "last": 6.4909515380859375,
+            "max": 6.509944915771484,
+            "mean": 6.4397454695268115,
+            "min": 6.356304168701172
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 9.148628234863281,
+            "last": 9.167621612548828,
+            "max": 9.302268981933594,
+            "mean": 9.218827681107955,
+            "min": 9.148628234863281
+          }
+        }
+      },
+      "source_recheck_seconds": 0.0,
+      "stage": "zscore_crop",
+      "stage_process_seconds": 2.546040699999139,
+      "stage_total_seconds": 3.1769572000011976,
+      "validation_seconds": 0.4428654999992432
+    },
+    {
+      "artifact_sha256": {
+        "medicalnet/embedding.npy": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "medicalnet/medicalnet_provenance.json": "7c72e17deb89758026d9f7f041878bf6827ff2bd73984208b3b4b1541a81428a"
+      },
+      "checkpoint_commit_seconds": 0.12023110000154702,
+      "command_build_seconds": 0.002486099998350255,
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545,
+      "input_hash_seconds": 0.18081469999924593,
+      "optimization_worker_sha256": null,
+      "resources": {
+        "duration_seconds": 9.6564455000007,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 3.0726852416992188,
+            "last": 3.0653610229492188,
+            "max": 3.0726852416992188,
+            "mean": 2.9701259319598856,
+            "min": 2.4154319763183594
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 0.9273147583007812,
+            "last": 0.9346389770507812,
+            "max": 1.5845680236816406,
+            "mean": 1.0298740680401142,
+            "min": 0.9273147583007812
+          },
+          "temperature_c": {
+            "first": 84.0,
+            "last": 86.0,
+            "max": 87.0,
+            "mean": 84.25641025641026,
+            "min": 83.0
+          },
+          "utilization_gpu_pct": {
+            "first": 40.0,
+            "last": 32.0,
+            "max": 100.0,
+            "mean": 39.56410256410256,
+            "min": 29.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 39,
+        "system_memory": {
+          "available_gib": {
+            "first": 6.506866455078125,
+            "last": 6.446262359619141,
+            "max": 6.506866455078125,
+            "mean": 6.038633493276743,
+            "min": 5.420322418212891
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 9.15170669555664,
+            "last": 9.212310791015625,
+            "max": 10.238250732421875,
+            "mean": 9.619939657358023,
+            "min": 9.15170669555664
+          }
+        }
+      },
+      "source_recheck_seconds": 0.0,
+      "stage": "medicalnet",
+      "stage_process_seconds": 9.654439699999784,
+      "stage_total_seconds": 10.20090799999889,
+      "validation_seconds": 0.21408689999952912
+    }
+  ],
+  "total_seconds": 668.8066808000003,
+  "worker_summary": null
+}

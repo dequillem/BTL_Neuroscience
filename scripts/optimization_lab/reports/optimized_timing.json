@@ -1,0 +1,232 @@
+{
+  "checkpoint_commit_note": "Uses the unmodified live validator and commit_stage_checkpoint inside the isolated benchmark_v1 tree.",
+  "config_hashes": {
+    "medicalnet": "f60cc97df47f4c60f4213fdf692f20a3541ba73935857ec79232ee040aaae03b",
+    "pca_r04": "8cc6d70fb175595611511b115ceb8471d6f1a07bb4f28b472b8def3ecd8a9986",
+    "resample": "8036d3d689d52fc3fb7a398469c84689f20ec272d0b6369ada7cbb7e2230edd5",
+    "synthstrip": "7d204191ef9c4dda4a7548a4603115115b654ebd7c9c8a2dd4c98442e8ed41c2",
+    "zscore_crop": "dbf9899b82b3fd7592799e37865af837b7bbdeecd1ceaa777c02455e59c57a7f"
+  },
+  "end_to_end_equivalent_estimate": {
+    "baseline_full_pipeline_total_seconds": 668.8066808000003,
+    "baseline_medicalnet_stage_total_seconds": 10.20090799999889,
+    "formula": "baseline_full_pipeline_total - baseline_medicalnet_stage_total + optimized_medicalnet_stage_total",
+    "medicalnet_stage_speedup_ratio": 1.237238145178275,
+    "optimized_end_to_end_equivalent_seconds": 666.8506754000009,
+    "optimized_medicalnet_stage_total_seconds": 8.244902599999477
+  },
+  "environment": {
+    "packages": {
+      "nibabel": "5.5.0",
+      "numpy": "2.3.5",
+      "pandas": "2.3.3",
+      "scipy": "1.15.3",
+      "surfa": "0.6.3",
+      "torch": "2.14.1+cu130"
+    },
+    "platform": "Windows-10-10.0.26300-SP0",
+    "python": "3.11.9"
+  },
+  "generated_at_unix": 1797742974.6372857,
+  "isolated_output_label": "benchmark_v1/optimized",
+  "live_checkpoint_state": "COMPLETE_VERIFIED",
+  "live_pipeline_integrated": false,
+  "measured_stages": [
+    "medicalnet"
+  ],
+  "mode": "optimized",
+  "mri_count": 1,
+  "selection": {
+    "complete_verified_count": 3,
+    "schema_version": "OPTIMIZATION_LAB_SELECTION_V1",
+    "selected_source_sha256": "08d378b488e578343fb9f7acb56e731795fd11b28722adf2acf94a8119999d92"
+  },
+  "source_hash_verification_seconds": 0.011991499999567168,
+  "source_sha256": "08d378b488e578343fb9f7acb56e731795fd11b28722adf2acf94a8119999d92",
+  "stages": [
+    {
+      "artifact_sha256": {
+        "medicalnet/embedding.npy": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "medicalnet/medicalnet_provenance.json": "fd5fba716e40b4b6ed2c4253c680d253ecd3ae906ce1d152462fc35c1c3488f4"
+      },
+      "checkpoint_commit_seconds": 0.09839929999907326,
+      "command_build_seconds": 0.004181400001471047,
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545,
+      "input_hash_seconds": 0.20748590000039258,
+      "optimization_worker_sha256": "98c45d442cf533125fd2fbc3be8236a8280892ded49b08ae49cf40dec130265b",
+      "resources": {
+        "duration_seconds": 7.684240900000077,
+        "gpu": {
+          "memory_free_gib": {
+            "first": 2.9970703125,
+            "last": 3.00799560546875,
+            "max": 3.00799560546875,
+            "mean": 2.8640552643806703,
+            "min": 2.3277015686035156
+          },
+          "memory_total_gib": 4.0,
+          "memory_used_gib": {
+            "first": 1.0029296875,
+            "last": 0.99200439453125,
+            "max": 1.6722984313964844,
+            "mean": 1.1359447356193297,
+            "min": 0.99200439453125
+          },
+          "temperature_c": {
+            "first": 86.0,
+            "last": 86.0,
+            "max": 88.0,
+            "mean": 86.61290322580645,
+            "min": 86.0
+          },
+          "utilization_gpu_pct": {
+            "first": 50.0,
+            "last": 42.0,
+            "max": 100.0,
+            "mean": 47.32258064516129,
+            "min": 36.0
+          }
+        },
+        "gpu_available": true,
+        "sample_count": 31,
+        "system_memory": {
+          "available_gib": {
+            "first": 6.562488555908203,
+            "last": 6.596645355224609,
+            "max": 6.596645355224609,
+            "mean": 6.13778071249685,
+            "min": 5.688758850097656
+          },
+          "total_gib": 15.658573150634766,
+          "used_gib": {
+            "first": 9.096084594726562,
+            "last": 9.061927795410156,
+            "max": 9.96981430053711,
+            "mean": 9.520792438137915,
+            "min": 9.061927795410156
+          }
+        }
+      },
+      "source_recheck_seconds": 0.0,
+      "stage": "medicalnet",
+      "stage_process_seconds": 7.681076999999277,
+      "stage_total_seconds": 8.244902599999477,
+      "validation_seconds": 0.20098090000101365
+    }
+  ],
+  "timing_scope": "optimized_medicalnet_stage_only_with_verified_baseline_upstream_reuse",
+  "total_seconds": 8.353608999999778,
+  "upstream_reuse": {
+    "artifact_hashes_verified_against_baseline_report": true,
+    "copy_verify_and_commit_seconds": 0.5618556999997963,
+    "destination": "benchmark_v1/optimized/subject",
+    "reused_stages": [
+      "synthstrip",
+      "pca_r04",
+      "resample",
+      "zscore_crop"
+    ],
+    "source": "benchmark_v1/baseline/subject",
+    "stage_setup": [
+      {
+        "artifact_sha256": {
+          "synthstrip/brain_mask.nii.gz": "7389aec621b8107a7d34158a27379bf2cfa26e0f6e941c5dc9fd3798afe77564",
+          "synthstrip/stripped.nii.gz": "f35ef51046b96d40f91a7b8f8225ad05b0183c967c1a9b88b242d19269317354"
+        },
+        "copy_verify_and_commit_seconds": 0.07137340000008408,
+        "stage": "synthstrip"
+      },
+      {
+        "artifact_sha256": {
+          "pca_r04/pca_r04_provenance.json": "88fa73356f16b0b789410bddb666a192e76b52ce2f59c7aba1bf7de8a5ccadc9",
+          "pca_r04/r04_subject_to_fixed_ras.npy": "719c5a4b9ed701931e4caed107f911196c8e60550b1204aadb6a2cf4b7d9823f"
+        },
+        "copy_verify_and_commit_seconds": 0.08526139999958104,
+        "stage": "pca_r04"
+      },
+      {
+        "artifact_sha256": {
+          "resample/resampled_brain_mask.nii.gz": "53120776ec8a58013d6a548a271313ede4b5750bdb59edc5113d422f4a8c77c1",
+          "resample/resampled_intensity.nii.gz": "c310ddada8444ba65c30624826aa2988a6a17b83eb508762a77416488149b017",
+          "resample/resampling_provenance.json": "56570a0db0bde2923a3dd79bfa2d7e61615ecfc83408fa94ad8eaefd9ea16425"
+        },
+        "copy_verify_and_commit_seconds": 0.20827920000010636,
+        "stage": "resample"
+      },
+      {
+        "artifact_sha256": {
+          "zscore_crop/cropped_brain_mask.nii.gz": "e841deeccadb16c1aaac4feb55dc97bdd8b112c352b9fbe5b65367b1b3517be7",
+          "zscore_crop/preprocessed.nii.gz": "bd3cebaed4d2f1ef5596fd0ba04263d117c61ee5e098c049e7962d668be19f29",
+          "zscore_crop/zscore_crop_provenance.json": "74a75316bad1ad88c923fba6ec0e384c17caa9bae4c3b07e7c876fdb1e417ab4"
+        },
+        "copy_verify_and_commit_seconds": 0.1969137000014598,
+        "stage": "zscore_crop"
+      }
+    ],
+    "upstream_not_reexecuted_reason": "Upstream stage implementations, inputs, and fingerprints are unchanged. Re-executing the 644 s SynthStrip stage was avoided; an earlier full optimized rerun did not complete under current GPU memory contention."
+  },
+  "worker_summary": {
+    "batch_size": 1,
+    "completed_jobs": 1,
+    "cuda_version": "13.0",
+    "cudnn_benchmark": false,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+    "gpu_peak_allocated_gib": 0.5295810699462891,
+    "gpu_peak_reserved_gib": 0.544921875,
+    "imports_seconds": 4.709501799999998,
+    "inference_mode": true,
+    "initial_gpu_check_seconds": 0.15406799999982468,
+    "initial_gpu_info": {
+      "device": "cuda",
+      "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+      "vram_free_before_inference_gb": 3.221,
+      "vram_total_gb": 4.0
+    },
+    "job_count": 1,
+    "jobs": [
+      {
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.00010759999895526562,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.7684501000003365,
+        "job_index": 0,
+        "job_total_seconds": 1.2375566000009712,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.4399305999995704,
+        "write_outputs_seconds": 0.0281262999997125
+      }
+    ],
+    "model_load_seconds": 0.6270604000001185,
+    "model_metadata": {
+      "architecture": "MedicalNet 3D ResNet-18 encoder",
+      "checkpoint_sha256": "61224f9317fcce873366deb3703183e92cc47325b726b69691b33536244e10f4",
+      "device": "cuda",
+      "embedding_dim": 512,
+      "eval_mode": true,
+      "frozen": true,
+      "shortcut": "A",
+      "state_dict_keys": 102
+    },
+    "per_job_marginal_seconds": 1.2375566000009712,
+    "precision": "float32",
+    "schema_version": "OPTIMIZATION_LAB_MEDICALNET_WORKER_SUMMARY_V1",
+    "success": true,
+    "torch_version": "2.14.1+cu130",
+    "warm_job_cost_estimate_seconds": 1.2375566000009712,
+    "worker_elapsed_seconds": 6.828643500000908
+  }
+}

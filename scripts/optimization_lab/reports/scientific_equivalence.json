@@ -1,0 +1,126 @@
+{
+  "distinct_mris_processed": 1,
+  "exact_equivalence": true,
+  "max_abs_difference": 0.0,
+  "medicalnet_embedding": {
+    "all_finite": true,
+    "baseline_l2_norm": 17.86018372156034,
+    "baseline_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+    "cosine_similarity_float64": 1.0,
+    "dtype": "float32",
+    "exact_array_equal": true,
+    "exact_sha256_equal": true,
+    "max_abs_difference": 0.0,
+    "mean_abs_difference": 0.0,
+    "optimized_l2_norm": 17.86018372156034,
+    "optimized_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+    "relative_l2_difference": 0.0,
+    "shape": [
+      512
+    ]
+  },
+  "medicalnet_provenance": {
+    "baseline_status": "PASS",
+    "byte_equal": false,
+    "difference_reason": "The persistent worker loads the model once; the per-job pre-inference VRAM check therefore runs after model residency, while every scientific, model, input, integrity, precision, batch-size, and inference-mode field is identical.",
+    "differences": [
+      {
+        "baseline": 3.221,
+        "field": "inference.gpu.vram_free_before_inference_gb",
+        "optimized": 3.082
+      }
+    ],
+    "expected_difference_fields": [
+      "inference.gpu.vram_free_before_inference_gb"
+    ],
+    "optimized_status": "PASS",
+    "unexpected_differences": []
+  },
+  "mri_count": 1,
+  "reproducibility_checks": {
+    "baseline_fresh_process_embedding_matches_baseline": true,
+    "persistent_worker_all_repeats_match_baseline": true,
+    "persistent_worker_repeat_count": 4
+  },
+  "schema_version": "OPTIMIZATION_LAB_SCIENTIFIC_EQUIVALENCE_V1",
+  "selected_source_sha256": "08d378b488e578343fb9f7acb56e731795fd11b28722adf2acf94a8119999d92",
+  "timing_scope": "optimized_medicalnet_stage_only_with_verified_baseline_upstream_reuse",
+  "tolerance_policy": {
+    "observed": "bitwise-identical embedding and all upstream artifacts",
+    "required": "zero output change; any unexplained change is failure",
+    "result": "PASS"
+  },
+  "upstream_stages": {
+    "all_artifacts_exact_hash_equal": true,
+    "artifact_count": 10,
+    "artifacts": [
+      {
+        "baseline_sha256": "7389aec621b8107a7d34158a27379bf2cfa26e0f6e941c5dc9fd3798afe77564",
+        "exact_hash_equal": true,
+        "optimized_sha256": "7389aec621b8107a7d34158a27379bf2cfa26e0f6e941c5dc9fd3798afe77564",
+        "relative_artifact": "synthstrip/brain_mask.nii.gz"
+      },
+      {
+        "baseline_sha256": "f35ef51046b96d40f91a7b8f8225ad05b0183c967c1a9b88b242d19269317354",
+        "exact_hash_equal": true,
+        "optimized_sha256": "f35ef51046b96d40f91a7b8f8225ad05b0183c967c1a9b88b242d19269317354",
+        "relative_artifact": "synthstrip/stripped.nii.gz"
+      },
+      {
+        "baseline_sha256": "88fa73356f16b0b789410bddb666a192e76b52ce2f59c7aba1bf7de8a5ccadc9",
+        "exact_hash_equal": true,
+        "optimized_sha256": "88fa73356f16b0b789410bddb666a192e76b52ce2f59c7aba1bf7de8a5ccadc9",
+        "relative_artifact": "pca_r04/pca_r04_provenance.json"
+      },
+      {
+        "baseline_sha256": "719c5a4b9ed701931e4caed107f911196c8e60550b1204aadb6a2cf4b7d9823f",
+        "exact_hash_equal": true,
+        "optimized_sha256": "719c5a4b9ed701931e4caed107f911196c8e60550b1204aadb6a2cf4b7d9823f",
+        "relative_artifact": "pca_r04/r04_subject_to_fixed_ras.npy"
+      },
+      {
+        "baseline_sha256": "53120776ec8a58013d6a548a271313ede4b5750bdb59edc5113d422f4a8c77c1",
+        "exact_hash_equal": true,
+        "optimized_sha256": "53120776ec8a58013d6a548a271313ede4b5750bdb59edc5113d422f4a8c77c1",
+        "relative_artifact": "resample/resampled_brain_mask.nii.gz"
+      },
+      {
+        "baseline_sha256": "c310ddada8444ba65c30624826aa2988a6a17b83eb508762a77416488149b017",
+        "exact_hash_equal": true,
+        "optimized_sha256": "c310ddada8444ba65c30624826aa2988a6a17b83eb508762a77416488149b017",
+        "relative_artifact": "resample/resampled_intensity.nii.gz"
+      },
+      {
+        "baseline_sha256": "56570a0db0bde2923a3dd79bfa2d7e61615ecfc83408fa94ad8eaefd9ea16425",
+        "exact_hash_equal": true,
+        "optimized_sha256": "56570a0db0bde2923a3dd79bfa2d7e61615ecfc83408fa94ad8eaefd9ea16425",
+        "relative_artifact": "resample/resampling_provenance.json"
+      },
+      {
+        "baseline_sha256": "e841deeccadb16c1aaac4feb55dc97bdd8b112c352b9fbe5b65367b1b3517be7",
+        "exact_hash_equal": true,
+        "optimized_sha256": "e841deeccadb16c1aaac4feb55dc97bdd8b112c352b9fbe5b65367b1b3517be7",
+        "relative_artifact": "zscore_crop/cropped_brain_mask.nii.gz"
+      },
+      {
+        "baseline_sha256": "bd3cebaed4d2f1ef5596fd0ba04263d117c61ee5e098c049e7962d668be19f29",
+        "exact_hash_equal": true,
+        "optimized_sha256": "bd3cebaed4d2f1ef5596fd0ba04263d117c61ee5e098c049e7962d668be19f29",
+        "relative_artifact": "zscore_crop/preprocessed.nii.gz"
+      },
+      {
+        "baseline_sha256": "74a75316bad1ad88c923fba6ec0e384c17caa9bae4c3b07e7c876fdb1e417ab4",
+        "exact_hash_equal": true,
+        "optimized_sha256": "74a75316bad1ad88c923fba6ec0e384c17caa9bae4c3b07e7c876fdb1e417ab4",
+        "relative_artifact": "zscore_crop/zscore_crop_provenance.json"
+      }
+    ],
+    "note": "Upstream stages were not modified; optimized benchmark tree reused byte-identical verified baseline upstream artifacts."
+  },
+  "validators_and_checkpoints": {
+    "all_stage_checkpoint_commits_used_unmodified_live_code": true,
+    "all_stage_validators_used_unmodified_live_code": true,
+    "baseline_live_checkpoint_state": "COMPLETE_VERIFIED",
+    "optimized_live_checkpoint_state": "COMPLETE_VERIFIED"
+  }
+}
