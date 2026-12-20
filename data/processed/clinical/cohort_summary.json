@@ -1,0 +1,37 @@
+{
+  "alzheimer_events": 403,
+  "binary_24m": {
+    "negative": 702,
+    "positive": 198,
+    "rows": 900,
+    "status_unknown": 254
+  },
+  "censoring": {
+    "last_followup": 732,
+    "other_dementia": 19
+  },
+  "exclusions": {
+    "dementia_before_or_at_baseline": 2,
+    "no_usable_followup": 131
+  },
+  "horizon_months": 24,
+  "input_snapshot": "29Nov2026",
+  "mci_at_baseline": 1287,
+  "missing_features": {
+    "ADAS13": 83,
+    "AGE": 0,
+    "EDU": 0,
+    "FAQ": 110,
+    "MMSE": 185,
+    "SEX": 0
+  },
+  "outcome_type_counts": {
+    "alzheimer": 403,
+    "last_followup": 732,
+    "other_dementia": 19
+  },
+  "score_lookback_days": 90,
+  "source_script": "deepsurv_mlp/build_cohort.py",
+  "survival_event_definition": "event=1 for Alzheimer; event=0 otherwise. outcome_type preserves other_dementia separately.",
+  "survival_rows": 1154
+}
