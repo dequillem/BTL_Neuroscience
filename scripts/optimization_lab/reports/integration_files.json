@@ -1,0 +1,57 @@
+{
+  "existing_live_files_examined_not_modified": [
+    "assets/public/synthstrip",
+    "configs/preprocessing_config.json",
+    "data/reference/MNI152NLin2009cSym_T1w_expanded_zneg4.nii.gz",
+    "data/reference/MNI152NLin2009cSym_brain_mask_expanded_zneg4.nii.gz",
+    "results/pretrained_weights/resnet_18_23dataset.pth",
+    "scripts/feature_extraction/extract_medicalnet_embeddings.py",
+    "scripts/feature_extraction/load_medicalnet.py",
+    "scripts/mri_batch_executor.py",
+    "scripts/preprocessing/pca_geometry.py",
+    "scripts/preprocessing/resample_mri.py",
+    "scripts/preprocessing/run_synthstrip.py",
+    "scripts/preprocessing/setup_synthstrip_runtime.py",
+    "scripts/preprocessing/zscore_crop_mri.py",
+    "scripts/process_lifecycle.py",
+    "scripts/run_pipeline.py"
+  ],
+  "existing_live_files_modified": [],
+  "future_production_touchpoints_if_approved": [
+    {
+      "file": "scripts/optimization_lab/medicalnet_worker.py",
+      "role": "persistent FP32 MedicalNet worker; isolated only"
+    },
+    {
+      "file": "scripts/run_pipeline.py",
+      "role": "would require fingerprint schema/version change to cover worker and explicit migration; NOT modified"
+    },
+    {
+      "file": "scripts/mri_batch_executor.py",
+      "role": "would require persistent worker IPC and per-MRI validate/commit loop; NOT modified"
+    }
+  ],
+  "git_note": "All new files are untracked in the working tree; nothing was staged, committed, reset, or cleaned.",
+  "new_lab_files": [
+    "scripts/optimization_lab/OPTIMIZATION_REPORT.md",
+    "scripts/optimization_lab/__init__.py",
+    "scripts/optimization_lab/analyze_results.py",
+    "scripts/optimization_lab/benchmark.py",
+    "scripts/optimization_lab/common.py",
+    "scripts/optimization_lab/medicalnet_worker.py",
+    "scripts/optimization_lab/microbenchmarks.py",
+    "scripts/optimization_lab/monitoring.py",
+    "scripts/optimization_lab/profile_baseline_medicalnet.py",
+    "scripts/optimization_lab/reports/baseline_timing.json",
+    "scripts/optimization_lab/reports/bottleneck_analysis.json",
+    "scripts/optimization_lab/reports/checkpoint_compatibility.json",
+    "scripts/optimization_lab/reports/integration_files.json",
+    "scripts/optimization_lab/reports/medicalnet_microbenchmarks.json",
+    "scripts/optimization_lab/reports/optimized_timing.json",
+    "scripts/optimization_lab/reports/resource_report.json",
+    "scripts/optimization_lab/reports/scientific_equivalence.json",
+    "scripts/optimization_lab/worker_protocol.py",
+    "tests/test_optimization_lab.py"
+  ],
+  "schema_version": "OPTIMIZATION_LAB_INTEGRATION_FILES_V1"
+}

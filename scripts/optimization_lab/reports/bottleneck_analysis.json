@@ -1,0 +1,63 @@
+{
+  "mri_count": 1,
+  "optimized_single_mri": {
+    "baseline_medicalnet_stage_total_seconds": 10.20090799999889,
+    "optimized_end_to_end_equivalent_seconds": 666.8506754000009,
+    "optimized_end_to_end_overhead_saved_seconds": 1.9560053999994125,
+    "optimized_medicalnet_stage_total_seconds": 8.244902599999477,
+    "single_mri_stage_saved_seconds": 1.9560053999994125,
+    "single_mri_stage_speedup_ratio": 1.237238145178275
+  },
+  "persistent_worker_amortization": {
+    "assumptions": "Linear projection using single-MRI measured timings; SynthStrip dominates and is unchanged; GPU thermal/external-load variance is not modeled.",
+    "parent_stage_overhead_seconds_outside_worker": 0.5110475000019505,
+    "projected_baseline_remaining_hours": 26.752267232000012,
+    "projected_optimized_remaining_hours": 26.39503227466681,
+    "projected_saving_over_remaining_mris_minutes": 21.037411519992748,
+    "projected_saving_over_remaining_mris_seconds": 1262.2446911995648,
+    "remaining_unprocessed_mris": 144,
+    "steady_state_medicalnet_stage_total_estimate_seconds": 1.4353198666685785,
+    "warm_job_mean_seconds": 0.9242723666666279
+  },
+  "schema_version": "OPTIMIZATION_LAB_BOTTLENECK_ANALYSIS_V1",
+  "stage_ranking": [
+    {
+      "share_of_total_fraction": 0.9645947173080323,
+      "share_of_total_pct": 96.45947173080323,
+      "stage": "synthstrip",
+      "stage_total_seconds": 645.1273911999997
+    },
+    {
+      "share_of_total_fraction": 0.015252401467935344,
+      "share_of_total_pct": 1.5252401467935344,
+      "stage": "medicalnet",
+      "stage_total_seconds": 10.20090799999889
+    },
+    {
+      "share_of_total_fraction": 0.011647346421064516,
+      "share_of_total_pct": 1.1647346421064515,
+      "stage": "resample",
+      "stage_total_seconds": 7.789823099999921
+    },
+    {
+      "share_of_total_fraction": 0.00475018759711109,
+      "share_of_total_pct": 0.4750187597111091,
+      "stage": "zscore_crop",
+      "stage_total_seconds": 3.1769572000011976
+    },
+    {
+      "share_of_total_fraction": 0.003508211815698798,
+      "share_of_total_pct": 0.3508211815698798,
+      "stage": "pca_r04",
+      "stage_total_seconds": 2.3463155000008555
+    }
+  ],
+  "synthstrip_persistent_analysis": {
+    "action": "Not implemented. Persistent reuse would require importing, monkeypatching, or copying pinned script internals, which would change implementation/fingerprint and risk algorithmic or provenance drift.",
+    "maximum_plausible_startup_overhead_share_pct": 0.8525447958068352,
+    "official_script_api": "Monolithic argparse CLI script; model class and inference loop are defined inside main(); no persistent inference API.",
+    "official_script_hash_pinned": true,
+    "surfa_tensorflow_model_reuse_supported_safely": false
+  },
+  "synthstrip_share_pct": 96.45947173080323
+}

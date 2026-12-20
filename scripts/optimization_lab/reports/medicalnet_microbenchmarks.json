@@ -1,0 +1,300 @@
+{
+  "baseline_embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+  "baseline_fresh_process_runs": [
+    {
+      "component_call_counts": {
+        "check_gpu_seconds": 1,
+        "inference_seconds": 1,
+        "load_model_seconds": 1,
+        "validate_inputs_seconds": 1
+      },
+      "components": {
+        "check_gpu_seconds": 0.16909239999949932,
+        "inference_seconds": 1.413729300000341,
+        "load_model_seconds": 0.7895275999999285,
+        "validate_inputs_seconds": 0.5275082999996812
+      },
+      "embedding_matches_baseline": true,
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545,
+      "main_total_seconds": 2.949698799999169,
+      "module_elapsed_seconds": 8.640441699999428,
+      "module_import_seconds": 5.58848769999895,
+      "output_embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+      "output_write_and_other_seconds": 0.04984119999971881,
+      "repeat": 0,
+      "wall_seconds": 9.634207899998728
+    },
+    {
+      "component_call_counts": {
+        "check_gpu_seconds": 1,
+        "inference_seconds": 1,
+        "load_model_seconds": 1,
+        "validate_inputs_seconds": 1
+      },
+      "components": {
+        "check_gpu_seconds": 0.13083569999980682,
+        "inference_seconds": 0.965543100001014,
+        "load_model_seconds": 0.617389799999728,
+        "validate_inputs_seconds": 0.42525190000014845
+      },
+      "embedding_matches_baseline": true,
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545,
+      "main_total_seconds": 2.1817376999988483,
+      "module_elapsed_seconds": 7.618217100000038,
+      "module_import_seconds": 5.331953100001556,
+      "output_embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+      "output_write_and_other_seconds": 0.042717199998151045,
+      "repeat": 1,
+      "wall_seconds": 8.582695900000544
+    }
+  ],
+  "baseline_stage_total_seconds_from_full_run": 10.20090799999889,
+  "distinct_mris": 1,
+  "mri_count": 1,
+  "note": "Repeated measurements use the same single COMPLETE_VERIFIED MRI artifacts in benchmark_v1; no additional MRI was processed.",
+  "persistent_worker_runs": {
+    "all_embeddings_match_baseline": true,
+    "gpu_peaks": {
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545
+    },
+    "job_count": 4,
+    "jobs": [
+      {
+        "embedding_matches_baseline": true,
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.00012659999993047677,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.8142319999988104,
+        "job_index": 0,
+        "job_total_seconds": 1.2306709000004048,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.38508879999972123,
+        "write_outputs_seconds": 0.03063329999895359
+      },
+      {
+        "embedding_matches_baseline": true,
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.00016680000044289045,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.5294997000000876,
+        "job_index": 1,
+        "job_total_seconds": 0.9394478000012896,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.37777120000100695,
+        "write_outputs_seconds": 0.031498299998929724
+      },
+      {
+        "embedding_matches_baseline": true,
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.00013320000107341912,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.5964915999993536,
+        "job_index": 2,
+        "job_total_seconds": 0.9804557999996177,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.35285920000023907,
+        "write_outputs_seconds": 0.030121899999357993
+      },
+      {
+        "embedding_matches_baseline": true,
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.0001556999995955266,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.4706229000003077,
+        "job_index": 3,
+        "job_total_seconds": 0.8529134999989765,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.34777390000090236,
+        "write_outputs_seconds": 0.03370270000050368
+      }
+    ],
+    "wall_seconds": 11.000458600001366,
+    "warm_job_max_seconds": 0.9804557999996177,
+    "warm_job_mean_seconds": 0.9242723666666279,
+    "warm_job_min_seconds": 0.8529134999989765,
+    "worker_summary": {
+      "batch_size": 1,
+      "completed_jobs": 4,
+      "cuda_version": "13.0",
+      "cudnn_benchmark": false,
+      "device": "cuda",
+      "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+      "gpu_peak_allocated_gib": 0.5295810699462891,
+      "gpu_peak_reserved_gib": 0.544921875,
+      "imports_seconds": 5.293825900000229,
+      "inference_mode": true,
+      "initial_gpu_check_seconds": 0.12107549999927869,
+      "initial_gpu_info": {
+        "device": "cuda",
+        "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+        "vram_free_before_inference_gb": 3.221,
+        "vram_total_gb": 4.0
+      },
+      "job_count": 4,
+      "jobs": [
+        {
+          "embedding_norm_l2": 17.860183715820312,
+          "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+          "embedding_shape": [
+            512
+          ],
+          "gpu_check_seconds": 0.00012659999993047677,
+          "gpu_peak_allocated_gib": 0.5295810699462891,
+          "gpu_peak_reserved_gib": 0.544921875,
+          "inference_seconds": 0.8142319999988104,
+          "job_index": 0,
+          "job_total_seconds": 1.2306709000004048,
+          "status": "PASS",
+          "tensor_shape_ncdhw": [
+            1,
+            1,
+            175,
+            205,
+            165
+          ],
+          "validation_seconds": 0.38508879999972123,
+          "write_outputs_seconds": 0.03063329999895359
+        },
+        {
+          "embedding_norm_l2": 17.860183715820312,
+          "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+          "embedding_shape": [
+            512
+          ],
+          "gpu_check_seconds": 0.00016680000044289045,
+          "gpu_peak_allocated_gib": 0.5295810699462891,
+          "gpu_peak_reserved_gib": 0.544921875,
+          "inference_seconds": 0.5294997000000876,
+          "job_index": 1,
+          "job_total_seconds": 0.9394478000012896,
+          "status": "PASS",
+          "tensor_shape_ncdhw": [
+            1,
+            1,
+            175,
+            205,
+            165
+          ],
+          "validation_seconds": 0.37777120000100695,
+          "write_outputs_seconds": 0.031498299998929724
+        },
+        {
+          "embedding_norm_l2": 17.860183715820312,
+          "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+          "embedding_shape": [
+            512
+          ],
+          "gpu_check_seconds": 0.00013320000107341912,
+          "gpu_peak_allocated_gib": 0.5295810699462891,
+          "gpu_peak_reserved_gib": 0.544921875,
+          "inference_seconds": 0.5964915999993536,
+          "job_index": 2,
+          "job_total_seconds": 0.9804557999996177,
+          "status": "PASS",
+          "tensor_shape_ncdhw": [
+            1,
+            1,
+            175,
+            205,
+            165
+          ],
+          "validation_seconds": 0.35285920000023907,
+          "write_outputs_seconds": 0.030121899999357993
+        },
+        {
+          "embedding_norm_l2": 17.860183715820312,
+          "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+          "embedding_shape": [
+            512
+          ],
+          "gpu_check_seconds": 0.0001556999995955266,
+          "gpu_peak_allocated_gib": 0.5295810699462891,
+          "gpu_peak_reserved_gib": 0.544921875,
+          "inference_seconds": 0.4706229000003077,
+          "job_index": 3,
+          "job_total_seconds": 0.8529134999989765,
+          "status": "PASS",
+          "tensor_shape_ncdhw": [
+            1,
+            1,
+            175,
+            205,
+            165
+          ],
+          "validation_seconds": 0.34777390000090236,
+          "write_outputs_seconds": 0.03370270000050368
+        }
+      ],
+      "model_load_seconds": 0.5729713999990054,
+      "model_metadata": {
+        "architecture": "MedicalNet 3D ResNet-18 encoder",
+        "checkpoint_sha256": "61224f9317fcce873366deb3703183e92cc47325b726b69691b33536244e10f4",
+        "device": "cuda",
+        "embedding_dim": 512,
+        "eval_mode": true,
+        "frozen": true,
+        "shortcut": "A",
+        "state_dict_keys": 102
+      },
+      "per_job_marginal_seconds": 4.003488000000289,
+      "precision": "float32",
+      "schema_version": "OPTIMIZATION_LAB_MEDICALNET_WORKER_SUMMARY_V1",
+      "success": true,
+      "torch_version": "2.14.1+cu130",
+      "warm_job_cost_estimate_seconds": 1.0008720000000721,
+      "worker_elapsed_seconds": 10.105021600000327
+    }
+  },
+  "schema_version": "OPTIMIZATION_LAB_MEDICALNET_MICROBENCHMARKS_V1"
+}

@@ -1,0 +1,429 @@
+{
+  "baseline_full_pipeline": {
+    "stages": {
+      "medicalnet": {
+        "checkpoint_commit_seconds": 0.12023110000154702,
+        "gpu_peak_allocated_gib": 0.53,
+        "gpu_peak_reserved_gib": 0.545,
+        "process_seconds": 9.654439699999784,
+        "resources": {
+          "gpu_available": true,
+          "gpu_memory_free_gib": {
+            "first": 3.0726852416992188,
+            "last": 3.0653610229492188,
+            "max": 3.0726852416992188,
+            "mean": 2.9701259319598856,
+            "min": 2.4154319763183594
+          },
+          "gpu_memory_total_gib": 4.0,
+          "gpu_memory_used_gib": {
+            "first": 0.9273147583007812,
+            "last": 0.9346389770507812,
+            "max": 1.5845680236816406,
+            "mean": 1.0298740680401142,
+            "min": 0.9273147583007812
+          },
+          "gpu_temperature_c": {
+            "first": 84.0,
+            "last": 86.0,
+            "max": 87.0,
+            "mean": 84.25641025641026,
+            "min": 83.0
+          },
+          "gpu_utilization_pct": {
+            "first": 40.0,
+            "last": 32.0,
+            "max": 100.0,
+            "mean": 39.56410256410256,
+            "min": 29.0
+          },
+          "sample_count": 39,
+          "system_memory_available_gib": {
+            "first": 6.506866455078125,
+            "last": 6.446262359619141,
+            "max": 6.506866455078125,
+            "mean": 6.038633493276743,
+            "min": 5.420322418212891
+          },
+          "system_memory_total_gib": 15.658573150634766,
+          "system_memory_used_gib": {
+            "first": 9.15170669555664,
+            "last": 9.212310791015625,
+            "max": 10.238250732421875,
+            "mean": 9.619939657358023,
+            "min": 9.15170669555664
+          }
+        },
+        "stage_total_seconds": 10.20090799999889,
+        "validation_seconds": 0.21408689999952912
+      },
+      "pca_r04": {
+        "checkpoint_commit_seconds": 0.04108810000070662,
+        "gpu_peak_allocated_gib": null,
+        "gpu_peak_reserved_gib": null,
+        "process_seconds": 2.205348999999842,
+        "resources": {
+          "gpu_available": true,
+          "gpu_memory_free_gib": {
+            "first": 3.0445480346679688,
+            "last": 3.0605392456054688,
+            "max": 3.0605392456054688,
+            "mean": 3.049082946777344,
+            "min": 3.0138473510742188
+          },
+          "gpu_memory_total_gib": 4.0,
+          "gpu_memory_used_gib": {
+            "first": 0.9554519653320312,
+            "last": 0.9394607543945312,
+            "max": 0.9861526489257812,
+            "mean": 0.9509170532226563,
+            "min": 0.9394607543945312
+          },
+          "gpu_temperature_c": {
+            "first": 86.0,
+            "last": 86.0,
+            "max": 87.0,
+            "mean": 86.6,
+            "min": 86.0
+          },
+          "gpu_utilization_pct": {
+            "first": 39.0,
+            "last": 41.0,
+            "max": 46.0,
+            "mean": 38.7,
+            "min": 23.0
+          },
+          "sample_count": 10,
+          "system_memory_available_gib": {
+            "first": 6.514842987060547,
+            "last": 6.567710876464844,
+            "max": 6.567710876464844,
+            "mean": 6.483510971069336,
+            "min": 6.4254608154296875
+          },
+          "system_memory_total_gib": 15.658573150634766,
+          "system_memory_used_gib": {
+            "first": 9.143730163574219,
+            "last": 9.090862274169922,
+            "max": 9.233112335205078,
+            "mean": 9.17506217956543,
+            "min": 9.090862274169922
+          }
+        },
+        "stage_total_seconds": 2.3463155000008555,
+        "validation_seconds": 0.03330970000024536
+      },
+      "resample": {
+        "checkpoint_commit_seconds": 0.08494109999992361,
+        "gpu_peak_allocated_gib": null,
+        "gpu_peak_reserved_gib": null,
+        "process_seconds": 7.161936200000127,
+        "resources": {
+          "gpu_available": true,
+          "gpu_memory_free_gib": {
+            "first": 3.0605392456054688,
+            "last": 3.0100631713867188,
+            "max": 3.0715255737304688,
+            "mean": 3.0425664967504042,
+            "min": 2.9686508178710938
+          },
+          "gpu_memory_total_gib": 4.0,
+          "gpu_memory_used_gib": {
+            "first": 0.9394607543945312,
+            "last": 0.9899368286132812,
+            "max": 1.0313491821289062,
+            "mean": 0.9574335032495959,
+            "min": 0.9284744262695312
+          },
+          "gpu_temperature_c": {
+            "first": 86.0,
+            "last": 85.0,
+            "max": 87.0,
+            "mean": 85.27586206896552,
+            "min": 84.0
+          },
+          "gpu_utilization_pct": {
+            "first": 41.0,
+            "last": 33.0,
+            "max": 49.0,
+            "mean": 37.37931034482759,
+            "min": 23.0
+          },
+          "sample_count": 29,
+          "system_memory_available_gib": {
+            "first": 6.5659637451171875,
+            "last": 6.483478546142578,
+            "max": 6.570049285888672,
+            "mean": 6.417341955776872,
+            "min": 6.323123931884766
+          },
+          "system_memory_total_gib": 15.658573150634766,
+          "system_memory_used_gib": {
+            "first": 9.092609405517578,
+            "last": 9.175094604492188,
+            "max": 9.33544921875,
+            "mean": 9.241231194857892,
+            "min": 9.088523864746094
+          }
+        },
+        "stage_total_seconds": 7.789823099999921,
+        "validation_seconds": 0.48983269999916956
+      },
+      "synthstrip": {
+        "checkpoint_commit_seconds": 0.026975500000844477,
+        "gpu_peak_allocated_gib": null,
+        "gpu_peak_reserved_gib": null,
+        "process_seconds": 644.7960435000005,
+        "resources": {
+          "gpu_available": true,
+          "gpu_memory_free_gib": {
+            "first": 3.407238006591797,
+            "last": 3.0030441284179688,
+            "max": 3.417247772216797,
+            "mean": 0.2611943000540583,
+            "min": 0.04306793212890625
+          },
+          "gpu_memory_total_gib": 4.0,
+          "gpu_memory_used_gib": {
+            "first": 0.5927619934082031,
+            "last": 0.9969558715820312,
+            "max": 3.9569320678710938,
+            "mean": 3.738805699945942,
+            "min": 0.5827522277832031
+          },
+          "gpu_temperature_c": {
+            "first": 67.0,
+            "last": 85.0,
+            "max": 88.0,
+            "mean": 85.22352465642683,
+            "min": 67.0
+          },
+          "gpu_utilization_pct": {
+            "first": 36.0,
+            "last": 42.0,
+            "max": 100.0,
+            "mean": 96.70654810024253,
+            "min": 0.0
+          },
+          "sample_count": 2474,
+          "system_memory_available_gib": {
+            "first": 2.6101951599121094,
+            "last": 6.527671813964844,
+            "max": 6.527671813964844,
+            "mean": 2.0437128827180606,
+            "min": 0.00107574462890625
+          },
+          "system_memory_total_gib": 15.658573150634766,
+          "system_memory_used_gib": {
+            "first": 13.048377990722656,
+            "last": 9.130901336669922,
+            "max": 15.65749740600586,
+            "mean": 13.614860267916704,
+            "min": 9.130901336669922
+          }
+        },
+        "stage_total_seconds": 645.1273911999997,
+        "validation_seconds": 0.21851749999950698
+      },
+      "zscore_crop": {
+        "checkpoint_commit_seconds": 0.10374049999882118,
+        "gpu_peak_allocated_gib": null,
+        "gpu_peak_reserved_gib": null,
+        "process_seconds": 2.546040699999139,
+        "resources": {
+          "gpu_available": true,
+          "gpu_memory_free_gib": {
+            "first": 3.0711593627929688,
+            "last": 3.0623092651367188,
+            "max": 3.0715255737304688,
+            "mean": 3.055822892622514,
+            "min": 3.0270919799804688
+          },
+          "gpu_memory_total_gib": 4.0,
+          "gpu_memory_used_gib": {
+            "first": 0.9288406372070312,
+            "last": 0.9376907348632812,
+            "max": 0.9729080200195312,
+            "mean": 0.9441771073774858,
+            "min": 0.9284744262695312
+          },
+          "gpu_temperature_c": {
+            "first": 85.0,
+            "last": 84.0,
+            "max": 85.0,
+            "mean": 84.9090909090909,
+            "min": 84.0
+          },
+          "gpu_utilization_pct": {
+            "first": 33.0,
+            "last": 32.0,
+            "max": 38.0,
+            "mean": 32.90909090909091,
+            "min": 26.0
+          },
+          "sample_count": 11,
+          "system_memory_available_gib": {
+            "first": 6.509944915771484,
+            "last": 6.4909515380859375,
+            "max": 6.509944915771484,
+            "mean": 6.4397454695268115,
+            "min": 6.356304168701172
+          },
+          "system_memory_total_gib": 15.658573150634766,
+          "system_memory_used_gib": {
+            "first": 9.148628234863281,
+            "last": 9.167621612548828,
+            "max": 9.302268981933594,
+            "mean": 9.218827681107955,
+            "min": 9.148628234863281
+          }
+        },
+        "stage_total_seconds": 3.1769572000011976,
+        "validation_seconds": 0.4428654999992432
+      }
+    },
+    "total_seconds": 668.8066808000003
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+    "gpu_total_memory_gib": 4.0,
+    "system_memory_total_gib": 15.658573150634766
+  },
+  "medicalnet_worker": {
+    "gpu_peak_allocated_gib": 0.5295810699462891,
+    "gpu_peak_reserved_gib": 0.544921875,
+    "import_seconds": 4.709501799999998,
+    "initial_gpu_check_seconds": 0.15406799999982468,
+    "initial_gpu_info": {
+      "device": "cuda",
+      "gpu_name": "NVIDIA GeForce RTX 3050 4GB Laptop GPU",
+      "vram_free_before_inference_gb": 3.221,
+      "vram_total_gb": 4.0
+    },
+    "jobs": [
+      {
+        "embedding_norm_l2": 17.860183715820312,
+        "embedding_sha256": "15626b7dc5104b67d6b29b4e1319c5220002bb53365e1f04a8fec4ce7d039a3e",
+        "embedding_shape": [
+          512
+        ],
+        "gpu_check_seconds": 0.00010759999895526562,
+        "gpu_peak_allocated_gib": 0.5295810699462891,
+        "gpu_peak_reserved_gib": 0.544921875,
+        "inference_seconds": 0.7684501000003365,
+        "job_index": 0,
+        "job_total_seconds": 1.2375566000009712,
+        "status": "PASS",
+        "tensor_shape_ncdhw": [
+          1,
+          1,
+          175,
+          205,
+          165
+        ],
+        "validation_seconds": 0.4399305999995704,
+        "write_outputs_seconds": 0.0281262999997125
+      }
+    ],
+    "model_load_seconds": 0.6270604000001185
+  },
+  "microbenchmark_gpu_peaks": {
+    "baseline_fresh_process_runs": [
+      {
+        "gpu_peak_allocated_gib": 0.53,
+        "gpu_peak_reserved_gib": 0.545,
+        "repeat": 0,
+        "wall_seconds": 9.634207899998728
+      },
+      {
+        "gpu_peak_allocated_gib": 0.53,
+        "gpu_peak_reserved_gib": 0.545,
+        "repeat": 1,
+        "wall_seconds": 8.582695900000544
+      }
+    ],
+    "persistent_worker": {
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545
+    }
+  },
+  "mri_count": 1,
+  "observed_pressure": {
+    "medicalnet_gpu_peak_allocated_gib": 0.53,
+    "medicalnet_gpu_peak_reserved_gib": 0.545,
+    "optimized_medicalnet_nvml_gpu_used_max_gib": 1.6722984313964844,
+    "synthstrip_gpu_memory_free_min_gib": 0.04306793212890625,
+    "synthstrip_gpu_memory_used_max_gib": 3.9569320678710938,
+    "synthstrip_gpu_utilization_max_pct": 100.0,
+    "synthstrip_gpu_utilization_mean_pct": 96.70654810024253,
+    "synthstrip_system_memory_available_min_gib": 0.00107574462890625,
+    "synthstrip_system_memory_used_max_gib": 15.65749740600586
+  },
+  "optimized_medicalnet_measurement": {
+    "scope": "optimized_medicalnet_stage_only_with_verified_baseline_upstream_reuse",
+    "stage": {
+      "checkpoint_commit_seconds": 0.09839929999907326,
+      "gpu_peak_allocated_gib": 0.53,
+      "gpu_peak_reserved_gib": 0.545,
+      "process_seconds": 7.681076999999277,
+      "resources": {
+        "gpu_available": true,
+        "gpu_memory_free_gib": {
+          "first": 2.9970703125,
+          "last": 3.00799560546875,
+          "max": 3.00799560546875,
+          "mean": 2.8640552643806703,
+          "min": 2.3277015686035156
+        },
+        "gpu_memory_total_gib": 4.0,
+        "gpu_memory_used_gib": {
+          "first": 1.0029296875,
+          "last": 0.99200439453125,
+          "max": 1.6722984313964844,
+          "mean": 1.1359447356193297,
+          "min": 0.99200439453125
+        },
+        "gpu_temperature_c": {
+          "first": 86.0,
+          "last": 86.0,
+          "max": 88.0,
+          "mean": 86.61290322580645,
+          "min": 86.0
+        },
+        "gpu_utilization_pct": {
+          "first": 50.0,
+          "last": 42.0,
+          "max": 100.0,
+          "mean": 47.32258064516129,
+          "min": 36.0
+        },
+        "sample_count": 31,
+        "system_memory_available_gib": {
+          "first": 6.562488555908203,
+          "last": 6.596645355224609,
+          "max": 6.596645355224609,
+          "mean": 6.13778071249685,
+          "min": 5.688758850097656
+        },
+        "system_memory_total_gib": 15.658573150634766,
+        "system_memory_used_gib": {
+          "first": 9.096084594726562,
+          "last": 9.061927795410156,
+          "max": 9.96981430053711,
+          "mean": 9.520792438137915,
+          "min": 9.061927795410156
+        }
+      },
+      "stage_total_seconds": 8.244902599999477,
+      "validation_seconds": 0.20098090000101365
+    },
+    "total_measured_seconds": 8.353608999999778,
+    "upstream_reuse_setup_seconds": 0.5618556999997963
+  },
+  "schema_version": "OPTIMIZATION_LAB_RESOURCE_REPORT_V1",
+  "single_worker_safety": {
+    "conclusion": "Only one GPU worker was run at a time. No measured evidence supports launching concurrent GPU workers on the 4 GB GPU; the SynthStrip stage alone nearly saturates VRAM and system RAM.",
+    "concurrent_gpu_workers_launched": 0,
+    "persistent_worker_observed_peak_reserved_gib": 0.544921875
+  }
+}
