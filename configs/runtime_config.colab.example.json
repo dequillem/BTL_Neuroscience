@@ -1,0 +1,20 @@
+{
+  "_notes": [
+    "Replace placeholder paths with your authorized persistent storage locations.",
+    "Do NOT commit private ADNI paths or the two historical pilot exclusion SHA-256 hashes to Git.",
+    "Supply the two required native source MRI exclusion hashes via a private runtime JSON file or BTL_EXCLUDED_SOURCE_HASHES."
+  ],
+  "repo_root": "/content/BTL_Neuroscience",
+  "input_root": "/path/to/authorized_storage/ADNI3_BASELINE_DOWNLOAD_V1",
+  "manifest_root": "/path/to/authorized_storage/manifests/mri",
+  "output_root": "/path/to/persistent_storage/BTL_Neuroscience/output",
+  "batch_namespace": "colab_batch_v1",
+  "temp_dir": "/tmp/BTL_Neuroscience",
+  "synthstrip_assets_dir": "/content/BTL_Neuroscience/assets/public/synthstrip",
+  "synthstrip_runtime_dir": "/tmp/BTL_Neuroscience/synthstrip_runtime",
+  "reference_dir": "/content/BTL_Neuroscience/data/reference",
+  "medicalnet_checkpoint": "/path/to/authorized_storage/checkpoints/resnet_18_23dataset.pth",
+  "device": "cuda",
+  "require_gpu": true,
+  "protect_production_batch": true
+}

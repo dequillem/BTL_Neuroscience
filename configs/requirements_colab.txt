@@ -1,0 +1,16 @@
+# BTL_Neuroscience — Google Colab GPU additional Python dependencies
+#
+# IMPORTANT:
+#   - Do NOT run `pip install -U` blindly on Colab.
+#   - Keep Colab's preinstalled CUDA-matched PyTorch (`torch`), NumPy, SciPy,
+#     pandas, and Pillow unless the compatibility check in Cell 3 reports an
+#     explicit missing or incompatible version.
+#   - Install only the neuroimaging/utility packages required by the MRI
+#     pipeline that are not preinstalled on standard Colab GPU runtimes.
+#
+# Reference tested Windows versions (for provenance comparison, not blind downgrade):
+#   nibabel==5.5.0, surfa==0.6.3, xxhash==4.1.0, Pillow==13.0.0
+
+nibabel>=5.2.0,<6.0
+surfa==0.6.3
+xxhash>=3.4.0,<5.0
