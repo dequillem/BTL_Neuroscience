@@ -51,8 +51,23 @@ python scripts/run_portable_pipeline.py --runtime-config /tmp/btl_colab_runtime_
 python scripts/run_portable_pipeline.py --runtime-config /tmp/btl_colab_runtime_config.json --batch-namespace colab_batch_v1 --pilot-validation-report /path/to/persistent_output/_provenance/colab_pilot_v1_pilot_validation_report.json --execute-batch
 ```
 
-## 5. Giới hạn & vấn đề cần xác nhận trên Colab thực tế
+## 5. Kết quả xác nhận thực tế trên Google Colab GPU (2026-12-22) & Notebook Production
 
-- **Ngưỡng tương đương cross-GPU chưa được phê duyệt:** Chính sách `"zero output change"` trong `scientific_equivalence.json` chỉ áp dụng cho bài toán dùng lại worker MedicalNet trên cùng 1 GPU với đầu vào upstream giống hệt từng byte. Dự án chưa có ngưỡng số học chính thức cho so sánh chéo khác GPU (vd. RTX 3050 vs T4/L4/A100); vì vậy Cell 7 trả về `NOT_EVALUATED` (không phải `PASS`) khi có `WINDOWS_REFERENCE_ROOT` mà chưa có file ngưỡng được phê duyệt (`EQUIVALENCE_THRESHOLDS_JSON`).
-- **Hạn chế Google Drive FUSE (DriveFS):** Các thao tác `fcntl.flock`, `os.fsync` và đổi tên nguyên tử `os.replace` **chưa được kiểm chứng trên Google Drive FUSE thực tế**. Nếu người dùng chọn lưu `OUTPUT_ROOT` trên DriveFS, ca pilot thực tế đầu tiên trên Colab phải xác nhận backend lưu trữ hoạt động ổn định trước khi chạy batch 147 MRI; không sử dụng workaround chưa được kiểm chứng.
-- **Môi trường Colab chưa chạy thực tế:** Cần thực hiện Cell 1–7 trên Colab GPU thật để xác nhận bánh xe/build của `surfa==0.6.3` và các chỉ số chéo GPU.
+Toàn bộ các điểm mở ở giai đoạn thiết kế đã được xác minh trực tiếp trên Google Colab GPU (Linux 6.6, Python 3.13.18, PyTorch `2.14.1+cu130`, NumPy `2.4.6`, Tesla T4 & NVIDIA L4 24GB VRAM):
+
+- **Google Drive FUSE (DriveFS) xác nhận ĐẠT:** kiểm thử trực tiếp trên `/content/drive/MyDrive/BTL_Neuroscience_MRI/` cho kết quả `PASS` đối với `fcntl.flock`, `os.fsync` và đổi tên nguyên tử `os.replace`. Tuy nhiên, để đạt tốc độ cao và tránh nghẽn I/O FUSE, runner song song xử lý toàn bộ 5 stage trên **SSD cục bộ `/content/btl_local_work/`** rồi mới copy nguyên tử thư mục `COMPLETE_VERIFIED` lên Google Drive.
+- **Tương thích `surfa==0.6.3` trên Python 3.13 + NumPy 2.4:**
+  - Cài đặt `surfa==0.6.3` có cơ chế fallback `--no-build-isolation --no-deps` và kiểm tra trực tiếp 2 Cython extension (`surfa.image.interp`, `surfa.mesh.intersection`) mà không đụng vào phiên bản `torch`/`numpy`/`scipy`/`pandas` có sẵn.
+  - Trên NumPy 2.4+, `surfa/image/framed.py` dòng 506 ném `ValueError: setting an array element with a sequence` do ép mảng 1 phần tử thành scalar; Cell 2 của các notebook production tự động vá thành `int(np.where(...)[0][0])` (tương đương toán học tuyệt đối, không làm đổi `scientific_fingerprint`).
+- **Tái lập số học tuyệt đối (Bit-exact `0.0`) so với bản lịch sử 149 ca:**
+  - Chạy với `NVIDIA_TF32_OVERRIDE=0` (tắt TF32 trên Ada L4 / Ampere A100 / Blackwell G4 để giữ chuẩn IEEE FP32) cho kết quả đối chiếu pilot 4 ca đa dạng (`nominal`, `PC3 handedness`, `anisotropic`, `enhanced multiframe`): `synthstrip_mask_dice = 1.0` (`0` voxel lệch), `pca_4x4_max_abs_diff = 0.0`, `cropped_mask_dice = 1.0`, `preprocessed_max_abs = 0.0`, `embedding_max_abs = 0.0`, `embedding_rel_l2 = 0.0`.
+- **Chống CUDA OOM khi chạy song song (`gpu_slots` Semaphore):**
+  - Mỗi tiến trình `mri_synthstrip --gpu` đạt đỉnh **~6,5–7,5 GiB VRAM**. Vì vậy các notebook production tách riêng giới hạn tiến trình GPU (`threading.Semaphore(n_gpu_slots)`) và luồng CPU/I/O (`ThreadPoolExecutor(max_workers=n_workers)`), cùng `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` và `stop_event` + `cancel_futures=True` để dừng sạch thread con khi bấm Stop:
+    - **T4 (16 GB VRAM):** `gpu_slots=1`, `workers=2`
+    - **L4 (24 GB VRAM, 12 vCPU):** `gpu_slots=2`, `workers=6` *(tốc độ thực tế ổn định ~33–40 giây/ca, 0 lỗi OOM)*
+    - **A100 (40–80 GB VRAM) / G4 (96 GB VRAM):** `gpu_slots=5–6`, `workers=6–8`
+
+### Các notebook production đã bổ sung
+1. [`notebooks/colab_baseline150_preprocessing.ipynb`](../notebooks/colab_baseline150_preprocessing.ipynb): sparse-clone nhánh `main` (chỉ kéo bộ `ADNI3_BASELINE_DOWNLOAD_V1` 150 ca), chạy pilot 4 ca đại diện + đối chiếu 5 cây lịch sử (`Cell 6–7`), chạy song song 150 ca (`Cell 8`) và xuất 3 bảng CSV tương thích 100% với code 2 thành viên (`Cell 9`: `embedding_features_149/150.csv`, `mri_index_149/150.csv`, `adni_mci_survival_mri_merged.csv`).
+2. [`notebooks/colab_full_cohort_overnight.ipynb`](../notebooks/colab_full_cohort_overnight.ipynb): sparse-clone nhánh `eval_and_surv` (tự nhận toàn bộ **1.497 thư mục MRI sạch** và mọi bộ mới đẩy thêm như 308 ảnh ưu tiên), kế thừa 100% các ca baseline đã `COMPLETE_VERIFIED` trong `batch_baseline150_v2/`, xếp lịch chạy theo 6 bậc ưu tiên khoa học (`Baseline 150 → Longitudinal MCI → Single MCI → MRI_ONLY MCI`), tự ghi tiến độ mỗi 25 ca, chịu lỗi xuyên đêm (skip ca lỗi cục bộ không dừng batch), và tự dừng an toàn nếu Google Drive còn dưới 10 GB trống.
+

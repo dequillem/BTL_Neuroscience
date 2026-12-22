@@ -7,8 +7,8 @@ Thiết kế, trạng thái và các quyết định phương pháp Survival Ana
 | Thư mục / tệp | Vai trò |
 |---|---|
 | [`MedicalNet/`](MedicalNet/) | Mã nguồn upstream `Tencent/MedicalNet` (3D ResNet-18 encoder cho MRI T1w; commit `20f76aaab5cac8056eaf50b79ed97c09dbfbd3bd`). |
-| [`notebooks/`](notebooks/colab_pipeline/original_colab_notebook.ipynb) | Notebook Colab gốc (`original_colab_notebook.ipynb`, đã xóa outputs) và notebook portable GPU [`notebooks/colab_mri_pipeline.ipynb`](notebooks/colab_mri_pipeline.ipynb). |
-| [`scripts/`](scripts/) | Các script MRI pipeline dùng chung Windows/Linux (`run_pipeline.py`, `run_portable_pipeline.py`, `runtime_config.py`, `provenance.py`, `portable_pipeline.py`, `mri_batch_executor.py`, `process_lifecycle.py`) cùng các giai đoạn `preprocessing/`, `feature_extraction/`, `validation/`. Xem [`docs/COLAB_PORTABLE_PIPELINE.md`](docs/COLAB_PORTABLE_PIPELINE.md). |
+| [`notebooks/`](notebooks/) | Notebook Colab gốc ([`original_colab_notebook.ipynb`](notebooks/colab_pipeline/original_colab_notebook.ipynb)), notebook portable [`colab_mri_pipeline.ipynb`](notebooks/colab_mri_pipeline.ipynb), notebook chạy & đối chiếu 150 ca baseline [`colab_baseline150_preprocessing.ipynb`](notebooks/colab_baseline150_preprocessing.ipynb) và notebook chạy song song xuyên đêm toàn cohort [`colab_full_cohort_overnight.ipynb`](notebooks/colab_full_cohort_overnight.ipynb). |
+| [`scripts/`](scripts/) | Các script MRI pipeline dùng chung Windows/Linux (`run_pipeline.py`, `run_portable_pipeline.py`, `runtime_config.py`, `provenance.py`, `portable_pipeline.py`, `mri_batch_executor.py`, `process_lifecycle.py`), bộ tạo/lọc manifest & timeline đa phương thức (`build_master_manifest.py`, `filter_mci_survival_clean_mri.py`, `build_longitudinal_multimodal_timeline.py`), cùng các giai đoạn `preprocessing/`, `feature_extraction/`, `validation/`. Xem [`docs/COLAB_PORTABLE_PIPELINE.md`](docs/COLAB_PORTABLE_PIPELINE.md). |
 | [`assets/public/`](assets/public/README.md) | Template `MNI152NLin2009cSym`, SynthStrip (`mri_synthstrip`, `synthstrip.1.pt`), manifests, `SHA256SUMS.txt` và hướng dẫn checkpoint MedicalNet local tại [`assets/public/pretrained/README.md`](assets/public/pretrained/README.md). |
 | [`configs/preprocessing_config.json`](configs/preprocessing_config.json) | Cấu hình chuẩn hóa không gian, crop ứng viên, chuẩn hóa cường độ và metadata MedicalNet / SynthStrip. |
 | [`deepsurv_mlp/`](deepsurv_mlp/README.md) | Exporter cohort ADNI (`build_cohort.py`), prototype DeepSurv/Cox cho clinical vectors (`deepsurv.py`, `run_experiment.py`) và classifier baseline 24 tháng (`run_baselines.py`). |
@@ -65,3 +65,15 @@ python deepsurv_mlp/run_experiment.py --data adni_baseline --data-dir results/co
 ```
 
 Nhánh `ml_classification/` giải quyết bài toán phân loại tại các mốc 12/24/36 tháng; không phải mô hình survival trọng tâm.
+
+## Mở rộng Longitudinal Multimodal & Time-Dependent Survival (nhánh `eval_and_surv`)
+
+Để phục vụ bài toán **Longitudinal MRI + Dynamic Clinical + Attention-based Fusion + Time-dependent Survival (MCI → AD)** với quy mô mở rộng (ADNI3 + ADNI2/ADNIGO):
+
+- **Kiểm chứng tái lập tuyệt đối trên Google Colab GPU (2026-12-22):** Pipeline portable chạy thực tế trên Colab GPU (Python 3.13, `torch 2.14.1+cu130`, `surfa==0.6.3`, tắt TF32 bằng `NVIDIA_TF32_OVERRIDE=0`) đạt khớp **bit-exact `0.0`** trên các ca pilot đại diện so với bản Colab lịch sử 149 ca (`synthstrip_mask_dice = 1.0`, `cropped_mask_dice = 1.0`, `pca_4x4_max_abs_diff = 0.0`, `preprocessed_max_abs = 0.0`, `embedding_max_abs = 0.0`).
+- **Bộ MRI NIfTI đã lọc sạch trên `eval_and_surv`:** `1.497` thư mục (`ADNI3_BASELINE_DOWNLOAD_V1`: `150`, `ADNI2`: `870`, `ADNI3_MRI_3D_P1`: `187`, `ADNI3_MRI_3D_P7`: `132`, `ADNI3_MRI_3D_ P8`: `123`, `ADNI3_150`: `35`), gồm trọn bộ **`1.493` ảnh MCI sạch** đã lọc chung với lịch sử chẩn đoán `DXSUM` trên cửa sổ `[first_MCI, first_AD)` (đã loại thuần CN, thuần AD, ảnh trước MCI đầu, ảnh tại/sau AD đầu và 15 ảnh gắn với buổi khám AD) đồng thời giữ nguyên đủ `150` ca baseline cho pipeline của 2 thành viên.
+- **Bảng Timeline Đa phương thức Thống nhất ([`scripts/build_longitudinal_multimodal_timeline.py`](scripts/build_longitudinal_multimodal_timeline.py)):** tạo tại `data/manifests/master/unified_mci_multimodal_timeline_downloaded.csv` với **6.511 mốc sự kiện** của **1.284 bệnh nhân MCI** (`303` ca chuyển sang Alzheimer's Dementia `DXDDUE = 1`, `0` buổi khám Dementia và `0` ảnh MRI gắn buổi khám Dementia trong đầu vào):
+  - Lọc sạch biên trái `first_MCI` và biên phải chặt `first_AD` **trước** khi ghép.
+  - Ghép 1-1 gần nhau nhất giữa ngày chụp MRI và buổi khám lâm sàng trong vòng **`±30 ngày`** với timestamp nhân quả **`max(clin_dt, mri_dt)`** (0% look-ahead); **không gộp** 2 ảnh MRI chụp ở 2 ngày khác nhau.
+  - Phân bố mốc sự kiện: **`CLIN_AND_MRI`: 795**, **`CLIN_ONLY`: 5.528**, **`MRI_ONLY`: 188** (`144` bệnh nhân có ≥ 2 mốc MRI longitudinal, `1.200` bệnh nhân có ≥ 2 buổi khám lâm sàng động).
+- **Chạy tiền xử lý MRI song song xuyên đêm trên Colab GPU (L4 / A100 / G4):** xem [`notebooks/colab_full_cohort_overnight.ipynb`](notebooks/colab_full_cohort_overnight.ipynb) và hướng dẫn cập nhật trong [`docs/COLAB_PORTABLE_PIPELINE.md`](docs/COLAB_PORTABLE_PIPELINE.md).
