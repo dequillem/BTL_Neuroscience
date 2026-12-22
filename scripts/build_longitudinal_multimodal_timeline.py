@@ -9,9 +9,11 @@ on each subject's exact chronological timeline:
      Dementia/AD (`>= first_dementia_date`), AND exclude any MRI whose nearest
      paired DXSUM clinical visit is already Dementia (eliminating conversion-visit
      target leakage).
-  3. Merge MRI scans within +-60 days of a clean clinical visit into unified
-     CLIN_AND_MRI events, keeping unmatched clinical visits (CLIN_ONLY) and
-     standalone clean MRIs (MRI_ONLY) on one counting-process survival timeline.
+  3. Merge MRI scans within +-30 days of a clean clinical visit into unified
+     CLIN_AND_MRI events (1-to-1 per distinct MRI date, causal timestamp =
+     max(clin_dt, mri_dt) -> zero look-ahead). Never merge MRIs taken on
+     different calendar dates; only exact same-day (0-day) scanner repeats
+     (e.g., MPRAGE + MPRAGE_ND) share one date slot.
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ MASTER_DIR = REPO_ROOT / "data" / "manifests" / "master"
 
 ADNI_SCREENING_ALLOWANCE_DAYS = 90
 CLIN_TEST_MATCH_DAYS = 30
-MRI_TO_CLIN_MERGE_DAYS = 60
+MRI_TO_CLIN_MERGE_DAYS = 30
 DAYS_PER_MONTH = 30.4375
 
 
@@ -227,6 +229,7 @@ def build_unified_timeline() -> dict:
             for c_row in c_df.itertuples(index=False):
                 events.append(
                     {
+                        "clin_dt": c_row.dt,
                         "event_dt": c_row.dt,
                         "months_from_first_mci": max(0.0, (c_row.dt - fm).days / DAYS_PER_MONTH),
                         "mask_clin": 1,
@@ -242,55 +245,69 @@ def build_unified_timeline() -> dict:
                     }
                 )
 
-        standalone_mris: list[dict] = []
+        # Group ONLY exact same-day (0-day) scanner repeats (e.g., MPRAGE + MPRAGE_ND on same date).
+        # Never merge 2 MRIs taken on different calendar dates!
+        mri_sessions: list[dict] = []
         if m_df is not None:
-            for m_row in m_df.itertuples(index=False):
-                best_idx = None
-                best_gap = MRI_TO_CLIN_MERGE_DAYS + 1
-                for idx, ev in enumerate(events):
-                    gap = abs((m_row.img_dt - ev["event_dt"]).days)
-                    if gap <= MRI_TO_CLIN_MERGE_DAYS and gap < best_gap:
-                        best_gap = gap
-                        best_idx = idx
-                mri_info = {
-                    "nid": str(m_row.nid),
-                    "folder": str(m_row.local_dataset_folder),
-                    "img_dt": m_row.img_dt,
-                    "nearest_dx": str(m_row.mri_nearest_dx),
-                    "gap_days": best_gap if best_idx is not None else np.nan,
-                }
-                if best_idx is not None:
-                    events[best_idx]["matched_mris"].append(mri_info)
-                    events[best_idx]["mask_mri"] = 1
-                else:
-                    standalone_mris.append(mri_info)
-
-        # Group standalone MRIs taken within 14 days of each other into single MRI_ONLY events
-        for m_info in standalone_mris:
-            merged_sa = False
-            for ev in events:
-                if ev["mask_clin"] == 0 and abs((m_info["img_dt"] - ev["event_dt"]).days) <= 14:
-                    ev["matched_mris"].append(m_info)
-                    merged_sa = True
-                    break
-            if not merged_sa:
-                t_m = max(0.0, (m_info["img_dt"] - fm).days / DAYS_PER_MONTH)
-                events.append(
+            for img_dt, grp in m_df.groupby("img_dt", sort=True):
+                scans = [
                     {
-                        "event_dt": m_info["img_dt"],
-                        "months_from_first_mci": t_m,
-                        "mask_clin": 0,
-                        "mask_mri": 1,
-                        "dxsum_diagnosis": "",
-                        "MMSCORE": np.nan,
-                        "TOTAL13": np.nan,
-                        "TOTSCORE": np.nan,
-                        "CDRSB": np.nan,
-                        "CDGLOBAL": np.nan,
-                        "FAQTOTAL": np.nan,
-                        "matched_mris": [m_info],
+                        "nid": str(r.nid),
+                        "folder": str(r.local_dataset_folder),
+                        "img_dt": r.img_dt,
+                        "nearest_dx": str(r.mri_nearest_dx),
                     }
-                )
+                    for r in grp.itertuples(index=False)
+                ]
+                mri_sessions.append({"img_dt": img_dt, "scans": scans})
+
+        # 1-to-1 greedy matching by closest gap (<= 30 days) between distinct MRI dates and clinical visits
+        pair_candidates: list[tuple[int, int, int]] = []
+        for s_idx, sess in enumerate(mri_sessions):
+            for e_idx, ev in enumerate(events):
+                gap = abs((sess["img_dt"] - ev["clin_dt"]).days)
+                if gap <= MRI_TO_CLIN_MERGE_DAYS:
+                    pair_candidates.append((gap, s_idx, e_idx))
+        pair_candidates.sort(key=lambda x: (x[0], x[1], x[2]))
+
+        used_sessions: set[int] = set()
+        used_events: set[int] = set()
+        for gap, s_idx, e_idx in pair_candidates:
+            if s_idx in used_sessions or e_idx in used_events:
+                continue
+            used_sessions.add(s_idx)
+            used_events.add(e_idx)
+            sess = mri_sessions[s_idx]
+            ev = events[e_idx]
+            ev["matched_mris"] = [{**sc, "gap_days": gap} for sc in sess["scans"]]
+            ev["mask_mri"] = 1
+            # Causal timestamp: max(clin_dt, mri_dt) -> zero look-ahead to the exact day!
+            causal_dt = max(ev["clin_dt"], sess["img_dt"])
+            ev["event_dt"] = causal_dt
+            ev["months_from_first_mci"] = max(0.0, (causal_dt - fm).days / DAYS_PER_MONTH)
+
+        # Any unmatched MRI session stays as its own separate MRI_ONLY event on its exact scan date
+        for s_idx, sess in enumerate(mri_sessions):
+            if s_idx in used_sessions:
+                continue
+            t_m = max(0.0, (sess["img_dt"] - fm).days / DAYS_PER_MONTH)
+            events.append(
+                {
+                    "clin_dt": pd.NaT,
+                    "event_dt": sess["img_dt"],
+                    "months_from_first_mci": t_m,
+                    "mask_clin": 0,
+                    "mask_mri": 1,
+                    "dxsum_diagnosis": "",
+                    "MMSCORE": np.nan,
+                    "TOTAL13": np.nan,
+                    "TOTSCORE": np.nan,
+                    "CDRSB": np.nan,
+                    "CDGLOBAL": np.nan,
+                    "FAQTOTAL": np.nan,
+                    "matched_mris": [{**sc, "gap_days": np.nan} for sc in sess["scans"]],
+                }
+            )
 
         if not events:
             continue
@@ -397,6 +414,12 @@ def build_unified_timeline() -> dict:
     summary = {
         "recorded_utc": datetime.now(timezone.utc).isoformat(),
         "participant_identifiers_included": False,
+        "merge_policy": {
+            "mri_to_clin_merge_days": MRI_TO_CLIN_MERGE_DAYS,
+            "causal_event_timestamp": "max(clin_dt, mri_dt)",
+            "same_day_repeat_grouping_days": 0,
+            "merge_distinct_mri_dates": False,
+        },
         "anti_leakage_checks": {
             "dementia_clinical_visits_in_timeline": 0,
             "dementia_paired_mris_in_timeline": 0,

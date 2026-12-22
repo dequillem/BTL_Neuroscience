@@ -9,18 +9,24 @@
     "mri_dropped_pre_mci": 50,
     "pre_mci_clinical_visits_dropped": 268
   },
+  "merge_policy": {
+    "causal_event_timestamp": "max(clin_dt, mri_dt)",
+    "merge_distinct_mri_dates": false,
+    "mri_to_clin_merge_days": 30,
+    "same_day_repeat_grouping_days": 0
+  },
   "outputs": {
     "co_filtered_mri_ids_txt": "unified_mci_co_filtered_1493_image_ids.txt",
     "timeline_csv": "unified_mci_multimodal_timeline_downloaded.csv"
   },
   "participant_identifiers_included": false,
-  "recorded_utc": "2026-12-22T19:49:36.733308+00:00",
+  "recorded_utc": "2026-12-22T19:54:02.688355+00:00",
   "timeline_totals": {
     "co_filtered_clean_mri_scans_total": 1493,
     "events_by_modality": {
-      "CLIN_AND_MRI": 909,
-      "CLIN_ONLY": 5414,
-      "MRI_ONLY": 73
+      "CLIN_AND_MRI": 795,
+      "CLIN_ONLY": 5528,
+      "MRI_ONLY": 188
     },
     "patients_clinical_only": 568,
     "patients_with_ad_conversion_event": 303,
@@ -28,8 +34,8 @@
     "patients_with_longitudinal_clinical_ge2": 1200,
     "patients_with_longitudinal_mri_events_ge2": 144,
     "patients_with_mri": 716,
-    "primary_mri_events_in_timeline": 982,
+    "primary_mri_events_in_timeline": 983,
     "total_patients": 1284,
-    "total_timeline_events": 6396
+    "total_timeline_events": 6511
   }
 }
