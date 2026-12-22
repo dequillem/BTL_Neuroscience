@@ -38,15 +38,20 @@ TRAINING = dict(hidden=(8,), activation="tanh", dropout=0.1, lr=1e-3,
 
 def fit_model(method, data, seed, args, *, attention_lambda=0., modality_dropout=0.):
     """Cùng cách dừng sớm và cấu hình mạng dự báo cho các mô hình."""
-    tr, va = data.train, data.validation
-    common = dict(TRAINING, seed=seed, device=args.device, max_epochs=args.max_epochs,
-                  patience=args.patience)
+    settings = dict(TRAINING, device=args.device, max_epochs=args.max_epochs,
+                    patience=args.patience)
     if method in FUSIONS:
-        model = MultimodalDeepSurv(method, embedding_dim=args.embedding_dim,
-                                   attention_lambda=attention_lambda, modality_dropout=modality_dropout,
-                                   **common)
+        settings.update(embedding_dim=args.embedding_dim, attention_lambda=attention_lambda,
+                        modality_dropout=modality_dropout)
+    return fit_configured(method, data.train, data.validation, seed, settings)
+
+
+def fit_configured(method, tr, va, seed, settings):
+    """Fit từ các tham số tường minh, chỉ nhận train và validation."""
+    if method in FUSIONS:
+        model = MultimodalDeepSurv(method, seed=seed, **settings)
         return model.fit(tr, va)
-    model = DeepSurv(**common)
+    model = DeepSurv(seed=seed, **settings)
     return model.fit(getattr(tr, method), tr.time, tr.event,
                      getattr(va, method), va.time, va.event)
 
@@ -114,13 +119,19 @@ def experiment_config(args, models, reference):
     )
 
 
-def run_experiment(args, *, models=MODELS, reference="clinical", report=None):
+def run_experiment(args, *, models=MODELS, reference="clinical", report=None, model_settings=None):
     out = args.out / args.run_name
     if out.exists():
         raise FileExistsError(f"Output already exists. Choose a new --run-name: {out}")
     rows, curves, weights = [], [], []
     unique_eval = set()
     config = experiment_config(args, models, reference)
+    if model_settings is not None:
+        if set(model_settings) != set(models):
+            raise ValueError("Provide settings for every model in the comparison.")
+        config["training_by_model"] = model_settings
+        config["training"] = {k: v for k, v in model_settings[reference].items()
+                              if all(opts.get(k) == v for opts in model_settings.values())}
     for fold in args.folds:
         data = load_fold(fold, n_components=args.n_components, include_test=args.evaluate == "test",
                          cohort_path=args.cohort, manifest_path=args.manifest)
@@ -130,7 +141,11 @@ def run_experiment(args, *, models=MODELS, reference="clinical", report=None):
         unique_eval.update(target.rid)
         for seed in config["seeds"]:
             for method in models:
-                model = fit_model(method, data, seed, args)
+                if model_settings is None:
+                    model = fit_model(method, data, seed, args)
+                else:
+                    model = fit_configured(method, data.train, data.validation, seed,
+                                           model_settings[method])
                 x = target if method in FUSIONS else getattr(target, method)
                 risk = model.predict_risk(x)
                 survival = model.predict_survival(x, GRID)

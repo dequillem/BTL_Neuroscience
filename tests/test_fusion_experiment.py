@@ -21,6 +21,7 @@ except ModuleNotFoundError as exc:
 from deepsurv_mlp.fusion.inputs import CLINICAL, MRI
 from scripts.modeling import run_attention_ablation as ablation
 from scripts.modeling import run_attention_analysis as analysis
+from scripts.modeling import run_attention_test as heldout
 from scripts.modeling import run_embedding_sensitivity as sensitivity
 from scripts.modeling import run_final_attention as final
 from scripts.modeling import run_fusion_experiment as exp
@@ -115,6 +116,65 @@ class FusionExperimentTest(unittest.TestCase):
             reference.loc[0, "c_index"] -= 0.01
             with self.assertRaises(AssertionError):
                 final.verify_runs(runs, reference)
+
+    def test_test_partition_rejects_missing_and_repeated_people(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.csv"
+            df = pd.DataFrame({"RID": ["a", "b", "a", "b"], "fold": [1, 1, 2, 2],
+                               "role": ["test", "train", "train", "test"]})
+            df.to_csv(path, index=False)
+            heldout.check_test_partition(path, [1, 2])
+            for role in (["test", "train", "train", "train"], ["test", "train", "test", "test"]):
+                df.assign(role=role).to_csv(path, index=False)
+                with self.assertRaisesRegex(ValueError, "exactly once"):
+                    heldout.check_test_partition(path, [1, 2])
+
+    def test_final_test_uses_frozen_model_and_paired_controls(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            self._inputs(root)
+            cohort, manifest = root / "cohort.csv", root / "manifest.csv"
+            df = pd.read_csv(cohort)
+            df = pd.concat([df, df.iloc[:4]], ignore_index=True)
+            df["RID"] = [f"private-{i}" for i in df.index]
+            df.to_csv(cohort, index=False)
+            splits = []
+            for i in range(5):
+                roles = np.full(20, "train", dtype=object)
+                roles[df.index // 4 == i] = "test"
+                roles[df.index // 4 == (i + 1) % 5] = "validation"
+                splits.append(df[["RID", "event"]].assign(fold=i + 1, role=roles))
+            pd.concat(splits).to_csv(manifest, index=False)
+            locked = final.load_config()
+            locked["model"]["max_epochs"] = 2
+            with patch.object(heldout, "load_config", return_value=locked):
+                out = heldout.run_test(root / "out", cohort=cohort, manifest=manifest)
+                with self.assertRaises(FileExistsError):
+                    heldout.run_test(out, cohort=cohort, manifest=manifest)
+            cfg = json.loads((out / "config.json").read_text())
+            self.assertEqual((cfg["evaluation"], cfg["n_unique_evaluated"]), ("test", 20))
+            opts = cfg["training_by_model"]
+            self.assertEqual(dict(opts["residual"], fusion="residual"), locked["model"])
+            self.assertEqual(opts["early"], dict(opts["residual"], attention_lambda=0.,
+                                                 modality_dropout=0.))
+            self.assertEqual(opts["clinical"], opts["mri"])
+            self.assertNotIn("embedding_dim", opts["mri"])
+            runs = pd.read_csv(out / "metrics_per_run.csv")
+            self.assertEqual(len(runs), 100)
+            self.assertTrue(runs.evaluation.eq("test").all())
+            self.assertEqual(set(runs.model), {"clinical", "mri", "early", "residual"})
+            self.assertTrue(runs.epochs.eq(2).all())
+            self.assertTrue(runs.n_eval.eq(4).all())
+            self.assertTrue(runs.events_eval.eq(2).all())
+            paired = pd.read_csv(out / "paired_summary.csv").set_index("reference")
+            means = runs.groupby("model").c_index.mean()
+            self.assertEqual(set(paired.index), {"clinical", "mri", "early"})
+            for ref in paired.index:
+                self.assertAlmostEqual(paired.loc[ref, "delta_c_index"], means.residual - means[ref])
+            self.assertTrue((out / "performance.png").is_file())
+            self.assertIn("Residual Attention", (out / "REPORT.md").read_text(encoding="utf-8"))
+            for file in out.iterdir():
+                self.assertNotIn(b"private-", file.read_bytes())
 
     def test_paired_ablation_matches_fold_and_seed_not_row_order(self):
         rows = []

@@ -4,7 +4,7 @@ Phần việc: **xây mô hình deep learning**. Code PyTorch thuần (không c�
 
 Module hỗ trợ mô hình lâm sàng và mô hình đa phương thức. Nhánh MRI dùng embedding 512 chiều đã trích xuất bằng [MedicalNet](../MedicalNet/) trong [data/processed](../data/processed/DATA_CATALOG.md). Quá trình huấn luyện ở đây không đọc ảnh NIfTI hay cập nhật trọng số MedicalNet. Nhóm lưu kết quả Colab trước đây trong [báo cáo kiểm tra 5 fold](../docs/audits/colab_5fold/).
 
-## Tiến độ nhánh Attention đến bước 11
+## Tiến độ nhánh Attention đến bước 12
 
 | Bước | Đã hoàn thành |
 |---|---|
@@ -15,6 +15,7 @@ Module hỗ trợ mô hình lâm sàng và mô hình đa phương thức. Nhánh
 | 9 | [So sánh KL và modality dropout](../scripts/modeling/run_regularized_attention.py) riêng lẻ và kết hợp trên ba kiến trúc attention. |
 | 10 | [So sánh 4, 8 và 16 chiều mỗi encoder](../scripts/modeling/run_embedding_sensitivity.py) trong Residual Attention. |
 | 11 | Chốt [Residual Attention 8 chiều mỗi nhánh](../configs/attention_final.json) và [kiểm tra lại 25 lượt validation](../scripts/modeling/run_final_attention.py). |
+| 12 | [Đánh giá trên 5 tập test](../scripts/modeling/run_attention_test.py) cùng ba mô hình đối chứng. |
 
 ### Kết quả validation
 
@@ -30,7 +31,7 @@ Thí nghiệm dùng 5 fold, 5 seed, 5 thành phần PCA cho MRI và tối đa 50
 
 Với Residual, kết hợp hai kỹ thuật giảm độ lệch chuẩn trọng số MRI của cùng người qua seed từ 9,67 xuống 8,27 điểm phần trăm. Tương quan hạng của trọng số tăng từ 0,116 lên 0,144 và vẫn thấp. C-index cao hơn Residual gốc ở 4/5 fold và cao hơn Early Fusion ở 2/5 fold.
 
-Các kết quả này dùng để phát triển mô hình. Validation cũng được dùng để dừng sớm, và một người có thể xuất hiện trong nhiều fold. Bước 11 chốt cấu hình cho nhánh Attention. Đánh giá trên test và kiểm tra trên bộ dữ liệu độc lập là các công việc tiếp theo.
+Các kết quả trên dùng để phát triển mô hình. Validation cũng được dùng để dừng sớm, và một người có thể xuất hiện trong nhiều fold. Bước 11 chốt cấu hình cho nhánh Attention. [Bước 12](#bước-12-đánh-giá-trên-tập-test) báo cáo riêng kết quả test nội bộ.
 
 ## DeepSurv kết hợp MRI và dữ liệu lâm sàng
 
@@ -204,6 +205,41 @@ Nếu có sẵn thư mục bước 10, có thể dùng lệnh dưới đây đ�
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.modeling.run_final_attention --verify-step10 results/attention_sensitivity/step10_d4_d8_d16
 ```
+
+## Bước 12. Đánh giá trên tập test
+
+[Chương trình đánh giá](../scripts/modeling/run_attention_test.py) dùng trực tiếp [cấu hình bước 11](../configs/attention_final.json). Cả bốn mô hình cùng dùng 5 fold, seed 0–4, Adam và quy tắc dừng sớm theo Cox loss trên validation. Mỗi mô hình chỉ học từ train của fold tương ứng, bao gồm chuẩn hóa, PCA và hazard nền. Tập test chỉ dùng để chấm điểm sau khi đã khôi phục trọng số tốt nhất theo validation.
+
+Hai mô hình đơn nguồn nhận 9 đặc trưng lâm sàng hoặc 5 thành phần PCA của MRI. Early Fusion và Residual Attention đều dùng hai encoder 8 chiều. Chỉ Residual Attention dùng phạt KL và modality dropout. So sánh ở đây đánh giá hiệu quả của **toàn bộ cấu hình** đã chọn, bao gồm hai kỹ thuật này.
+
+Mỗi người trong số 149 người tham gia thuộc đúng một tập test. Có 38 biến cố, với 7–8 biến cố mỗi fold. C-index đo khả năng xếp hạng nguy cơ. Brier và IBS dùng trọng số IPCW ước lượng trên train. IBS tích phân trên lưới từng tháng từ 0 đến 36. Mỗi chỉ số lấy trung bình 5 seed trong từng fold, sau đó lấy trung bình đều 5 fold. Độ lệch chuẩn (SD) tính giữa 5 trung bình fold.
+
+### Kết quả test nội bộ
+
+| Mô hình DeepSurv | C-index ↑ (TB ± SD) | Brier 12 tháng ↓ | 24 tháng ↓ | 36 tháng ↓ | IBS 0–36 tháng ↓ |
+|---|---:|---:|---:|---:|---:|
+| Lâm sàng | **0,8271 ± 0,0657** | 0,01355 | **0,05538** | **0,09174** | **0,040815** |
+| MRI | 0,5928 ± 0,1165 | **0,01337** | 0,06926 | 0,13381 | 0,050099 |
+| Early Fusion | 0,8058 ± 0,0877 | 0,01350 | 0,05963 | 0,09666 | 0,042397 |
+| Residual Attention | 0,8093 ± 0,0940 | 0,01349 | 0,05896 | 0,09734 | 0,041766 |
+
+![C-index và IBS của bốn mô hình qua năm fold](../docs/audits/attention_step12/performance.png)
+
+**Residual Attention cải thiện nhẹ so với Early Fusion.** Khi ghép cùng fold và seed, C-index trung bình tăng 0,00348 (cao hơn ở 4/5 fold) và IBS giảm 0,000631 (thấp hơn ở 3/5 fold). Ở mốc 36 tháng, Early Fusion có Brier thấp hơn.
+
+**Mô hình chỉ dùng dữ liệu lâm sàng dẫn đầu về C-index và IBS trung bình.** So với mô hình này, Residual Attention có C-index thấp hơn 0,01779 và IBS cao hơn 0,000951. Với cách trích xuất đặc trưng hiện tại, kết quả chưa cho thấy lợi ích dự báo bổ sung rõ ràng của MRI.
+
+Đã kiểm tra mã băm của cohort và manifest. Epoch tốt nhất của cả 100 lượt khớp với các lần chạy validation trước đó (75 lượt đối chứng và 25 lượt Residual Attention). Tuy nhiên, 102 người từng thuộc validation ở fold khác khi chọn cấu hình. Các tập train chồng lắp và các seed dùng lại cùng người tham gia. Chênh lệch giữa các mô hình chỉ mang tính mô tả. Cần một cohort độc lập để đánh giá khả năng tổng quát hóa.
+
+[Bảng tổng hợp](../docs/audits/attention_step12/metrics_summary.csv) · [Điểm theo fold](../docs/audits/attention_step12/metrics_by_fold.csv) · [So sánh ghép cặp](../docs/audits/attention_step12/paired_summary.csv)
+
+### Chạy lại bước 12
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_attention_test
+```
+
+Thư mục mặc định `results/attention_test/step12/` chứa `REPORT.md`, `performance.png`, cấu hình từng mô hình, lịch sử huấn luyện và các bảng điểm tổng hợp. Chương trình không ghi RID, dự báo từng người hay checkpoint. Dùng `--out` với đường dẫn mới nếu thư mục đã tồn tại. Lệnh chỉ cho thay đổi nơi lưu kết quả.
 
 ## Cấu trúc
 | File | Vai trò |
