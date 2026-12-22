@@ -1,0 +1,81 @@
+{
+  "cohorts": {
+    "all_mci_after_308": {
+      "clean_by_modality_group": {
+        "MRI_AND_CLINICAL": 1675,
+        "MRI_ONLY": 139
+      },
+      "clean_kept_patients": 729,
+      "clean_kept_scans": 1814,
+      "clean_longitudinal_patients_ge2_dates": 262,
+      "clean_nearest_dx_breakdown": {
+        "CN": 105,
+        "Dementia": 25,
+        "MCI": 1684
+      },
+      "input_patients": 1053,
+      "input_scans": 2381,
+      "output_csv": "all_mci_clean_scans_after_308.csv",
+      "output_txt": "all_mci_clean_after_308_image_ids.txt"
+    },
+    "all_mci_downloaded": {
+      "clean_by_modality_group": {
+        "MRI_AND_CLINICAL": 1369,
+        "MRI_ONLY": 139
+      },
+      "clean_kept_patients": 719,
+      "clean_kept_scans": 1508,
+      "clean_longitudinal_patients_ge2_dates": 149,
+      "clean_nearest_dx_breakdown": {
+        "CN": 53,
+        "Dementia": 15,
+        "MCI": 1440
+      },
+      "input_patients": 1046,
+      "input_scans": 2073,
+      "output_csv": "all_mci_clean_scans_downloaded.csv",
+      "output_txt": "all_mci_clean_downloaded_image_ids.txt"
+    },
+    "mri_and_clinical_after_308": {
+      "clean_by_modality_group": {
+        "MRI_AND_CLINICAL": 1643
+      },
+      "clean_kept_patients": 623,
+      "clean_kept_scans": 1643,
+      "clean_longitudinal_patients_ge2_dates": 235,
+      "clean_nearest_dx_breakdown": {
+        "CN": 100,
+        "Dementia": 17,
+        "MCI": 1526
+      },
+      "input_patients": 630,
+      "input_scans": 1717,
+      "output_csv": "mci_to_ad_clean_scans_after_308.csv",
+      "output_txt": "mci_to_ad_clean_after_308_image_ids.txt"
+    },
+    "mri_and_clinical_downloaded": {
+      "clean_by_modality_group": {
+        "MRI_AND_CLINICAL": 1337
+      },
+      "clean_kept_patients": 613,
+      "clean_kept_scans": 1337,
+      "clean_longitudinal_patients_ge2_dates": 121,
+      "clean_nearest_dx_breakdown": {
+        "CN": 48,
+        "Dementia": 7,
+        "MCI": 1282
+      },
+      "input_patients": 623,
+      "input_scans": 1409,
+      "output_csv": "mci_to_ad_clean_scans_downloaded.csv",
+      "output_txt": "mci_to_ad_clean_downloaded_image_ids.txt"
+    }
+  },
+  "participant_identifiers_included": false,
+  "recorded_utc": "2026-12-22T19:35:25.032030+00:00",
+  "rules": {
+    "post_ad_dementia_rule": "Drop all scans at or after first_dementia_date (img_dt >= first_dementia_date).",
+    "pre_mci_rule": "Drop all scans before first_mci_date if subject had prior non-MCI diagnosis (e.g., CN). Allow ADNI screening MRI up to -90 days before first_mci_date ONLY when subject's first ever DXSUM diagnosis is MCI.",
+    "subject_eligibility": "Retain subjects with >=1 MCI diagnosis in DXSUM (across BOTH MRI+Clinical and MRI_ONLY); drop CN-only and Dementia-only subjects."
+  }
+}
