@@ -1,0 +1,55 @@
+{
+  "downloaded_folder_counts": {
+    "ADNI2": 872,
+    "ADNI3_150": 150,
+    "ADNI3_BASELINE_DOWNLOAD_V1": 150,
+    "ADNI3_MRI_3D_ P8": 300,
+    "ADNI3_MRI_3D_P1": 301,
+    "ADNI3_MRI_3D_P7": 300
+  },
+  "longitudinal_and_survival_readiness": {
+    "mci_dynamic_clinical_patients": 1154,
+    "mci_longitudinal_mri_in_window_after_308": 238,
+    "mci_longitudinal_mri_in_window_after_308_ad_events": 47,
+    "mci_longitudinal_mri_in_window_downloaded": 123,
+    "mci_longitudinal_mri_in_window_downloaded_ad_events": 25,
+    "mri_only_longitudinal_downloaded": 101,
+    "post_event_or_out_of_window_mci_scans_downloaded": 61,
+    "same_day_duplicate_scans_flagged_full": 814
+  },
+  "modality_groups_after_308": {
+    "CLINICAL_ONLY": 524,
+    "MRI_AND_CLINICAL": 630,
+    "MRI_ONLY": 423
+  },
+  "modality_groups_downloaded": {
+    "CLINICAL_ONLY_ad_events": 225,
+    "CLINICAL_ONLY_patients": 531,
+    "MRI_AND_CLINICAL_ad_events": 178,
+    "MRI_AND_CLINICAL_patients": 623,
+    "MRI_AND_CLINICAL_scans": 1409,
+    "MRI_ONLY_patients": 423,
+    "MRI_ONLY_scans": 664
+  },
+  "modality_groups_full": {
+    "CLINICAL_ONLY": 522,
+    "MRI_AND_CLINICAL": 632,
+    "MRI_ONLY": 798
+  },
+  "participant_identifiers_included": false,
+  "priority_308_download": {
+    "by_download_part": {
+      "2": 82,
+      "3": 100,
+      "4": 31,
+      "5": 39,
+      "6": 56
+    },
+    "scan_count": 308,
+    "unique_patients": 129
+  },
+  "recorded_utc": "2026-12-22T16:52:56.134415+00:00",
+  "total_mri_scans_downloaded": 2073,
+  "total_mri_scans_full": 3578,
+  "total_unique_patients_full": 1952
+}
