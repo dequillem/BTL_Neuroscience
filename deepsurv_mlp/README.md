@@ -2,7 +2,166 @@
 
 Phần việc: **xây mô hình deep learning**. Code PyTorch thuần (không cần pycox), đã kiểm chứng với scikit-survival / lifelines.
 
-> **Phạm vi hiện tại:** module này triển khai DeepSurv trên clinical feature vectors và Cox tuyến tính làm đối chứng; mã nguồn trong `deepsurv_mlp/` chưa trực tiếp tích hợp pipeline đọc/preprocess NIfTI hay gọi encoder MRI. Mã nguồn `Tencent/MedicalNet` 3D ResNet-18 hiện đặt tại thư mục gốc [`MedicalNet/`](../MedicalNet/) (thông tin checkpoint local tại [`assets/public/pretrained/README.md`](../assets/public/pretrained/README.md)), còn artifact embedding 512 chiều và kết quả 5-fold CV đã được hợp nhất vào [`data/processed/`](../data/processed/DATA_CATALOG.md) và [`docs/audits/colab_5fold/`](../docs/audits/colab_5fold/). Dùng các lệnh bên dưới cho prototype clinical-only hoặc dữ liệu tổng hợp, không coi là chạy pipeline ảnh đầu-cuối.
+Module hỗ trợ mô hình lâm sàng và mô hình đa phương thức. Nhánh MRI dùng embedding 512 chiều đã trích xuất bằng [MedicalNet](../MedicalNet/) trong [data/processed](../data/processed/DATA_CATALOG.md). Quá trình huấn luyện ở đây không đọc ảnh NIfTI hay cập nhật trọng số MedicalNet. Nhóm lưu kết quả Colab trước đây trong [báo cáo kiểm tra 5 fold](../docs/audits/colab_5fold/).
+
+## Tiến độ nhánh Attention đến bước 9
+
+| Bước | Đã hoàn thành |
+|---|---|
+| 1–2 | [Đọc fold và chuẩn hóa theo train](fusion/inputs.py), [mã hóa hai nguồn](fusion/encoders.py) từ đặc trưng lâm sàng và embedding MRI do nhóm cung cấp. |
+| 3–4 | Early, Gated và Attention Fusion trong [Multimodal DeepSurv](multimodal_deepsurv.py), bao gồm dự báo nguy cơ, xác suất sống còn và lưu nạp mô hình. |
+| 5–7 | [So sánh với mô hình đơn nguồn](../scripts/modeling/run_fusion_experiment.py) và [thí nghiệm ablation](../scripts/modeling/run_attention_ablation.py) với Mean, Global Weighted, Additive và Residual Attention. |
+| 8 | [Phân tích độ ổn định](../scripts/modeling/run_attention_analysis.py) qua seed, che từng nguồn và cố định trọng số 50/50 khi dự báo. |
+| 9 | [So sánh KL và modality dropout](../scripts/modeling/run_regularized_attention.py) riêng lẻ và kết hợp trên ba kiến trúc attention. |
+
+### Kết quả validation
+
+Thí nghiệm dùng 5 fold, 5 seed, 5 thành phần PCA cho MRI và tối đa 500 epoch. Có 102 người khác nhau trong các tập validation. Lấy trung bình qua seed trong mỗi fold rồi trung bình đều các fold. Bảng trích các cấu hình tiêu biểu từ bước 7 và 9.
+
+| Cấu hình | C-index ↑ | IBS 0–36 tháng ↓ |
+|---|---:|---:|
+| Early Fusion | 0,7696 | 0,04560 |
+| Attention gốc | 0,7567 | 0,04571 |
+| Additive + KL | 0,7576 | 0,04544 |
+| Residual gốc | 0,7657 | 0,04554 |
+| Residual + KL + modality dropout | 0,7687 | 0,04558 |
+
+Với Residual, kết hợp hai kỹ thuật giảm độ lệch chuẩn trọng số MRI của cùng người qua seed từ 9,67 xuống 8,27 điểm phần trăm. Tương quan hạng của trọng số tăng từ 0,116 lên 0,144 và vẫn thấp. C-index cao hơn Residual gốc ở 4/5 fold và cao hơn Early Fusion ở 2/5 fold.
+
+Các kết quả này dùng để phát triển mô hình. Validation cũng được dùng để dừng sớm, và một người có thể xuất hiện trong nhiều fold. Nhóm cần chốt cấu hình trước khi đánh giá trên test và kiểm tra trên bộ dữ liệu độc lập.
+
+## DeepSurv kết hợp MRI và dữ liệu lâm sàng
+
+Từ thư mục gốc, chạy [multimodal_deepsurv.py](multimodal_deepsurv.py) với môi trường đã cài PyTorch.
+
+```powershell
+.\.venv\Scripts\python.exe -m deepsurv_mlp.multimodal_deepsurv --fold 1 --fusion all
+```
+
+Chọn `--fusion` với một trong các giá trị `early`, `mean`, `global_weighted`, `gated`, `attention`, `additive`, `residual` để chạy riêng một phương pháp. Mỗi lượt dùng cùng phân hoạch và seed. Hai encoder học cùng lớp fusion và mạng dự báo nguy cơ bằng Cox loss trên toàn bộ tập train. Mô hình khôi phục trọng số tại epoch có Cox loss thấp nhất trên validation và ước lượng hazard nền trên train. Lệnh trên chỉ in kết quả validation, không chấm điểm test hoặc ghi mô hình ra đĩa.
+
+```python
+from deepsurv_mlp.fusion.inputs import load_fold
+from deepsurv_mlp.multimodal_deepsurv import MultimodalDeepSurv
+
+data = load_fold(1, n_components=5)
+model = MultimodalDeepSurv(fusion="attention").fit(data.train, data.validation)
+risk = model.predict_risk(data.validation)
+survival = model.predict_survival(data.validation, [12, 24, 36])
+weights = model.predict_weights(data.validation)
+```
+
+`weights` có hai cột theo thứ tự lâm sàng và MRI. Early Fusion trả về `None`. Khi dùng `model.save(path)` và `MultimodalDeepSurv.load(path)`, checkpoint chứa mạng và hazard nền. Cần giữ riêng `data.clinical_pipeline` và `data.mri_pipeline` đã học trên train để biến đổi dữ liệu mới. Các hàm dự báo cũng nhận cặp mảng `(clinical, mri)` đã biến đổi theo cùng thứ tự người tham gia.
+
+## So sánh năm mô hình qua nhiều fold và seed
+
+[run_fusion_experiment.py](../scripts/modeling/run_fusion_experiment.py) chạy hai mô hình DeepSurv đơn nguồn (lâm sàng, MRI) và ba mô hình dùng cả hai nguồn (Early, Gated, Attention). Chạy từ thư mục gốc trên Windows.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_fusion_experiment --seeds 5
+```
+
+Lệnh mặc định huấn luyện 125 lượt trên 5 fold với seed 0–4. Mỗi fold giữ nguyên danh sách người tham gia trong manifest. Seed chỉ thay đổi quá trình huấn luyện. Mỗi fold học các phép biến đổi trên train một lần và dùng chung cho tất cả mô hình. Mô hình đơn nguồn nhận trực tiếp 9 biến lâm sàng hoặc 5 thành phần MRI. Ba mô hình fusion có thêm hai encoder học được. Khi so sánh với mô hình đơn nguồn, cần tính đến khác biệt về kiến trúc này.
+
+- Chạy nhanh với `--folds 1 --seeds 1 --max-epochs 5`.
+- Chọn số thành phần MRI bằng `--n-components`, kích thước encoder bằng `--embedding-dim`, giới hạn epoch bằng `--max-epochs` và số epoch chờ dừng sớm bằng `--patience`.
+- Mặc định `--evaluate validation` dùng validation để chọn epoch và báo cáo kết quả thăm dò. Một người có thể xuất hiện trong validation của nhiều fold. Chỉ dùng `--evaluate test` khi đã chốt quy trình đánh giá. Ở chế độ đó, validation vẫn quyết định epoch dừng.
+- Mỗi lần chạy tạo một thư mục mới trong `results/fusion_experiments/`. Đặt tên bằng `--run-name`. Nếu tên đã tồn tại, chương trình dừng để giữ kết quả trước.
+
+Mở `REPORT.md` trong thư mục kết quả để xem C-index, Brier tại tháng 12/24/36, IBS từ tháng 0 đến 36, đồ thị huấn luyện và trọng số theo nguồn. `metrics_summary.csv` lấy trung bình seed trong mỗi fold rồi trung bình các fold. Các tệp chỉ ghi chỉ số tổng hợp, cấu hình và lịch sử huấn luyện. Không xuất RID, dự đoán của từng người hoặc checkpoint.
+
+## Bước 6. Kiểm tra tác dụng của trọng số theo từng người
+
+Chạy [run_attention_ablation.py](../scripts/modeling/run_attention_ablation.py) từ thư mục gốc.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_attention_ablation --seeds 5
+```
+
+Script dùng cùng quy trình của bước 5 và chỉ đánh giá trên validation. Để kiểm tra nhanh, thêm `--folds 1 --seeds 1 --max-epochs 5` thay cho `--seeds 5`. Mỗi lượt dùng hai encoder riêng cho lâm sàng và MRI, khởi tạo lại theo seed và huấn luyện đồng thời với mạng dự báo. Các biến thể khác nhau về số tham số và cơ chế kết hợp.
+
+| Phương pháp | Cách kết hợp | Số chiều mặc định | Tham số riêng của lớp fusion |
+|---|---|---:|---:|
+| [Mean Fusion](fusion/mean_fusion.py) | Trung bình hai nhánh | 8 | 0 |
+| [Global Weighted](fusion/global_weighted_fusion.py) | Một logit học từ train, khởi tạo 50/50 và dùng chung cho mọi người | 8 | 1 |
+| Gated Fusion | Một cổng sigmoid riêng theo đầu vào mỗi người | 8 | 17 |
+| Attention Fusion | Trọng số attention trên hai nguồn của từng người | 8 | 136 |
+| Early Fusion | Ghép cột sau encoder | 16 | 0 |
+
+Mở `REPORT.md` trong thư mục mới dưới `results/attention_ablation/`. Xem `paired_deltas.csv` để đối chiếu từng cặp cùng fold và seed. Trong `paired_summary.csv`, chênh lệch bằng điểm phương pháp đang xét trừ điểm đối chứng. Δ C-index dương và Δ IBS âm cho thấy cải thiện. Đếm số fold sau khi lấy trung bình các seed. Mỗi người có thể nằm trong validation ở nhiều fold. Trọng số chỉ mô tả cách kết hợp các vector đã học.
+
+## Bước 7. So sánh Additive Attention và Residual Attention
+
+Chạy riêng từng biến thể trên fold 1 hoặc dùng `--extended` để so sánh cả bảy phương pháp trên validation.
+
+```powershell
+.\.venv\Scripts\python.exe -m deepsurv_mlp.multimodal_deepsurv --fold 1 --fusion additive
+.\.venv\Scripts\python.exe -m deepsurv_mlp.multimodal_deepsurv --fold 1 --fusion residual
+.\.venv\Scripts\python.exe -m scripts.modeling.run_attention_ablation --extended --seeds 5 --max-epochs 500
+```
+
+Hai biến thể cùng tạo query `q` từ hai vector lâm sàng và MRI của một người. Softmax chuẩn hóa hai điểm thành hai trọng số `w` theo đúng thứ tự đó.
+
+| Biến thể | Cách tính | Đối chứng cùng số chiều | Tham số lớp fusion khi D = 8 |
+|---|---|---|---:|
+| [Additive Attention](fusion/additive_attention.py) | Tính điểm `vᵀ tanh(zᵢ + q)` cho từng nguồn, rồi cộng hai vector theo trọng số | Attention Fusion, 8 chiều | 144 |
+| [Residual Attention](fusion/residual_attention.py) | Dùng điểm tích vô hướng như Attention Fusion. Cộng `(wᵢ − 0.5) zᵢ` vào từng vector gốc, rồi ghép cột | Early Fusion, 16 chiều | 136 |
+
+Với Residual, khi hai trọng số đều bằng 0,5, đầu ra trùng với Early Fusion cho cùng cặp vector. `predict_weights` và `fusion_weights.csv` ghi trọng số softmax trước đường tắt. Hệ số nhân thực tế của mỗi vector là `0.5 + wᵢ`.
+
+Mở `REPORT.md` và `attention_deltas.png` trong thư mục kết quả. Đọc hai cặp cùng số chiều trước. Mỗi cặp dùng cùng fold, seed và dữ liệu đầu vào. Số tham số và thứ tự khởi tạo các lớp có thể khác nhau. Kết quả trên validation chỉ dùng để lựa chọn mô hình. Lệnh không có `--extended` vẫn chạy năm phương pháp ở bước 6.
+
+## Bước 8. Độ ổn định và khả năng giải thích của attention
+
+Chạy [run_attention_analysis.py](../scripts/modeling/run_attention_analysis.py) từ thư mục gốc. Mặc định dùng 5 fold, 5 seed, tối đa 500 epoch và dừng sớm sau 25 epoch không cải thiện. Để chạy thử, dùng lệnh thứ hai.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_attention_analysis
+.\.venv\Scripts\python.exe -m scripts.modeling.run_attention_analysis --folds 1 --seeds 2 --max-epochs 5
+```
+
+Bước 7 lưu thống kê tổng hợp. Bước 8 huấn luyện lại Attention, Additive và Residual để so sánh cùng người qua các seed. Khi đối chiếu hai bước, dùng cùng dữ liệu, manifest, kích thước PCA, encoder và cấu hình huấn luyện. Chương trình yêu cầu ít nhất hai seed, chỉ đánh giá trên validation và không xuất RID, trọng số từng người, dự báo cá nhân hay checkpoint.
+
+[attention_analysis.py](../scripts/modeling/attention_analysis.py) thực hiện bốn phép kiểm tra.
+
+1. **Phân bố**. Đếm tỷ lệ người trong từng khoảng trọng số rộng 10 điểm phần trăm, riêng cho lâm sàng và MRI.
+2. **Độ ổn định**. Tính SD trọng số MRI qua seed cho từng người trong một fold, tỷ lệ đổi nguồn có trọng số cao hơn và tương quan hạng Spearman giữa từng cặp seed. So sánh độ ổn định của trọng số với độ ổn định của điểm dự báo. Hai nguồn có trọng số bù nhau nên chỉ cần xét một nguồn ở bước này.
+3. **Độ nhạy**. Lần lượt thay đầu vào lâm sàng hoặc MRI bằng vector 0 sau chuẩn hóa theo train. Mô hình tính lại attention trên đầu vào mới. Một phép thử riêng giữ đủ hai nguồn và ép trọng số về 50/50. Cả ba phép thử giữ nguyên encoder, mạng dự báo và hazard nền. Mức giảm C-index và mức tăng IBS dương nghĩa là dự báo kém đi.
+4. **Đối chiếu với thay đổi dự báo**. Đo độ thay đổi tuyệt đối của log-risk khi che từng nguồn. Kiểm tra xem nguồn được gán trọng số cao hơn có gây thay đổi lớn hơn không và so sánh với quy tắc luôn chọn lâm sàng. Loại trường hợp hòa khỏi cả hai tỷ lệ.
+
+[attention_report.py](../scripts/modeling/attention_report.py) tạo `REPORT.md`, ba biểu đồ và các bảng tổng hợp trong thư mục mới dưới `results/attention_analysis/`. Xem `metrics_by_fold.csv`, `interventions_by_fold.csv` và `seed_pairs.csv` để kiểm tra biến động theo fold và seed. Mỗi fold đóng góp như nhau sau khi lấy trung bình qua các seed hoặc cặp seed hợp lệ.
+
+Các phân tích này đo hành vi của mô hình. Vector 0 tương ứng với mức trung bình trên train và có thể không giống đầu vào thật. Kết quả che nguồn không dự đoán hiệu năng khi huấn luyện lại mô hình đơn nguồn. Tránh diễn giải trọng số như phần trăm đóng góp lâm sàng của từng nguồn.
+
+## Bước 9. Regularized Attention
+
+[run_regularized_attention.py](../scripts/modeling/run_regularized_attention.py) so sánh riêng tác động của phạt KL và modality dropout, sau đó kết hợp cả hai. Mỗi kiến trúc Attention, Additive và Residual có bốn cấu hình dùng chung fold và seed. Thí nghiệm mặc định chạy 300 lượt (3 × 4 × 5 fold × 5 seed) với tối đa 500 epoch và patience 25.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_regularized_attention --workers 2
+```
+
+Chạy nhanh với `--folds 1 --seeds 2 --max-epochs 5`. Mặc định dùng một tiến trình. `--workers 2` cho phép chạy hai cấu hình cùng lúc trên CPU. Để thử một mô hình riêng trên fold 1, dùng lệnh sau.
+
+```powershell
+.\.venv\Scripts\python.exe -m deepsurv_mlp.multimodal_deepsurv --fold 1 --fusion residual --attention-lambda 0.1 --modality-dropout 0.2 --max-epochs 500
+```
+
+| Cấu hình | Hệ số KL | Xác suất che một nguồn |
+|---|---:|---:|
+| Đối chứng bước 8 | 0 | 0 |
+| KL | 0,1 | 0 |
+| Modality dropout | 0 | 20% |
+| Kết hợp | 0,1 | 20% |
+
+[regularization.py](fusion/regularization.py) định nghĩa hai phép biến đổi chỉ dùng trong huấn luyện.
+
+- **Phạt KL** cộng `λ × mean(KL(w || uniform))` vào Cox loss. Phân phối đích chia đều cho hai nguồn. Chỉ lấy trung bình trên các hàng đủ hai nguồn. Nếu cả batch bị che, phần phạt bằng 0. Mọi hàng vẫn tham gia tính Cox loss.
+- **Modality dropout** lấy một số ngẫu nhiên cho mỗi người trong mỗi lượt đi qua mạng. Với xác suất tổng 20%, che lâm sàng 10% hoặc che MRI 10%. Cả hai vector được giữ nguyên trong 80% còn lại. Nguồn bị che được thay bằng 0 sau chuẩn hóa theo train, trước encoder. Bộ sinh số riêng cho phép dùng cùng mặt nạ giữa hai cấu hình có dropout khi cùng seed và thứ tự batch.
+
+Hai tham số trong `MultimodalDeepSurv` mặc định bằng 0 để giữ hành vi các bước trước. Dừng sớm dùng Cox loss gốc trên validation đủ hai nguồn. Mô hình ước lượng hazard nền trên train đủ hai nguồn. Các phép che và ép 50/50 của bước 8 được thực hiện riêng khi phân tích độ nhạy.
+
+[regularization_report.py](../scripts/modeling/regularization_report.py) xuất `REPORT.md` và `changes.png` trong thư mục mới dưới `results/regularized_attention/`. Các bảng `paired_by_fold.csv` và `paired_summary.csv` lấy chỉ số của cấu hình đang xét trừ đối chứng cùng kiến trúc. SD trong người và IBS giảm là tốt. Tương quan hạng của trọng số và C-index tăng là tốt. Kiểm tra thêm SD giữa người, vì phạt KL có thể làm mọi trọng số co về 50/50. Kết quả chỉ dùng cho phát triển trên validation.
 
 ## Cấu trúc
 | File | Vai trò |
