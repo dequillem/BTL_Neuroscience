@@ -23,7 +23,8 @@ Counts are aggregate and do not expose participant, image or series identifiers.
 | `reference/mri/standardized_lists/1.5T/` and `3T/` | 5 standardized-list CSVs per field strength; no AppleDouble sidecars were present. |
 | `manifests/mri/cohort/` | 2 cohort/image manifests. |
 | `manifests/mri/baseline/` | 8 candidate, selected, download, conversion and audit manifests, including the path-corrected conversion-manifest v2. |
-| `processed/mri/nifti/ADNI3_BASELINE_DOWNLOAD_V1/` | 150 validated native `.nii.gz` volumes and 150 JSON sidecars. |
+| `manifests/master/` | Unified ADNI3 + ADNI2/ADNIGO master manifests, co-filtered `[first_MCI, first_AD)` clean MRI lists (`1,493` scans), priority `308`-scan longitudinal download list, and unified multimodal counting-process timeline (`unified_mci_multimodal_timeline_downloaded.csv`: `6,511` events across `1,284` MCI patients, `±30d` causal `max(clin_dt, mri_dt)` merge, `0` Dementia leakage). |
+| `processed/mri/nifti/` | On `eval_and_surv`: **1,497** pruned clean NIfTI+JSON folders across 6 batches (`ADNI3_BASELINE_DOWNLOAD_V1`: `150`, `ADNI2`: `870`, `ADNI3_MRI_3D_P1`: `187`, `ADNI3_MRI_3D_P7`: `132`, `ADNI3_MRI_3D_ P8`: `123`, `ADNI3_150`: `35`), retaining all `1,493` co-filtered clean MCI scans plus full `150` baseline scans for downstream compatibility. |
 | `processed/mri/fixed_crop_v2/` and `additional_volume_candidates_unclassified/` | 149 Fixed Crop v2 MRI volumes and 149 additional MRI volume candidates (consolidated from legacy Colab handoff; see [`processed/DATA_CATALOG.md`](processed/DATA_CATALOG.md)). |
 | `processed/brain_masks/` | 149 Fixed Crop v2 brain masks and 149 additional mask candidates. |
 | `processed/embeddings/` | 149 per-case 512-d MedicalNet `.npy` embeddings (`cases/`) and 4 aggregated embedding tables/matrices (`derived/`). |
@@ -53,6 +54,7 @@ data/
 |           |-- 1.5T/
 |           `-- 3T/
 |-- manifests/
+|   |-- master/
 |   `-- mri/
 |       |-- cohort/
 |       `-- baseline/
