@@ -4,7 +4,7 @@ Phần việc: **xây mô hình deep learning**. Code PyTorch thuần (không c�
 
 Module hỗ trợ mô hình lâm sàng và mô hình đa phương thức. Nhánh MRI dùng embedding 512 chiều đã trích xuất bằng [MedicalNet](../MedicalNet/) trong [data/processed](../data/processed/DATA_CATALOG.md). Quá trình huấn luyện ở đây không đọc ảnh NIfTI hay cập nhật trọng số MedicalNet. Nhóm lưu kết quả Colab trước đây trong [báo cáo kiểm tra 5 fold](../docs/audits/colab_5fold/).
 
-## Tiến độ nhánh Attention đến bước 9
+## Tiến độ nhánh Attention đến bước 11
 
 | Bước | Đã hoàn thành |
 |---|---|
@@ -13,6 +13,8 @@ Module hỗ trợ mô hình lâm sàng và mô hình đa phương thức. Nhánh
 | 5–7 | [So sánh với mô hình đơn nguồn](../scripts/modeling/run_fusion_experiment.py) và [thí nghiệm ablation](../scripts/modeling/run_attention_ablation.py) với Mean, Global Weighted, Additive và Residual Attention. |
 | 8 | [Phân tích độ ổn định](../scripts/modeling/run_attention_analysis.py) qua seed, che từng nguồn và cố định trọng số 50/50 khi dự báo. |
 | 9 | [So sánh KL và modality dropout](../scripts/modeling/run_regularized_attention.py) riêng lẻ và kết hợp trên ba kiến trúc attention. |
+| 10 | [So sánh 4, 8 và 16 chiều mỗi encoder](../scripts/modeling/run_embedding_sensitivity.py) trong Residual Attention. |
+| 11 | Chốt [Residual Attention 8 chiều mỗi nhánh](../configs/attention_final.json) và [kiểm tra lại 25 lượt validation](../scripts/modeling/run_final_attention.py). |
 
 ### Kết quả validation
 
@@ -28,7 +30,7 @@ Thí nghiệm dùng 5 fold, 5 seed, 5 thành phần PCA cho MRI và tối đa 50
 
 Với Residual, kết hợp hai kỹ thuật giảm độ lệch chuẩn trọng số MRI của cùng người qua seed từ 9,67 xuống 8,27 điểm phần trăm. Tương quan hạng của trọng số tăng từ 0,116 lên 0,144 và vẫn thấp. C-index cao hơn Residual gốc ở 4/5 fold và cao hơn Early Fusion ở 2/5 fold.
 
-Các kết quả này dùng để phát triển mô hình. Validation cũng được dùng để dừng sớm, và một người có thể xuất hiện trong nhiều fold. Nhóm cần chốt cấu hình trước khi đánh giá trên test và kiểm tra trên bộ dữ liệu độc lập.
+Các kết quả này dùng để phát triển mô hình. Validation cũng được dùng để dừng sớm, và một người có thể xuất hiện trong nhiều fold. Bước 11 chốt cấu hình cho nhánh Attention. Đánh giá trên test và kiểm tra trên bộ dữ liệu độc lập là các công việc tiếp theo.
 
 ## DeepSurv kết hợp MRI và dữ liệu lâm sàng
 
@@ -162,6 +164,46 @@ Chạy nhanh với `--folds 1 --seeds 2 --max-epochs 5`. Mặc định dùng m�
 Hai tham số trong `MultimodalDeepSurv` mặc định bằng 0 để giữ hành vi các bước trước. Dừng sớm dùng Cox loss gốc trên validation đủ hai nguồn. Mô hình ước lượng hazard nền trên train đủ hai nguồn. Các phép che và ép 50/50 của bước 8 được thực hiện riêng khi phân tích độ nhạy.
 
 [regularization_report.py](../scripts/modeling/regularization_report.py) xuất `REPORT.md` và `changes.png` trong thư mục mới dưới `results/regularized_attention/`. Các bảng `paired_by_fold.csv` và `paired_summary.csv` lấy chỉ số của cấu hình đang xét trừ đối chứng cùng kiến trúc. SD trong người và IBS giảm là tốt. Tương quan hạng của trọng số và C-index tăng là tốt. Kiểm tra thêm SD giữa người, vì phạt KL có thể làm mọi trọng số co về 50/50. Kết quả chỉ dùng cho phát triển trên validation.
+
+## Bước 10. Độ nhạy theo số chiều của encoder
+
+[Thí nghiệm bước 10](../scripts/modeling/run_embedding_sensitivity.py) giữ nguyên cấu hình Residual kết hợp KL và modality dropout ở bước 9. Chỉ thay đổi số chiều D của mỗi encoder. Ba kích thước dùng cùng 5 fold và 5 seed, tổng cộng 75 lượt. Với mỗi chỉ số, lấy trung bình qua seed trong mỗi fold rồi trung bình đều 5 fold.
+
+| D mỗi nhánh | Tham số học được | C-index ↑ | IBS 0–36 tháng ↓ | SD trọng số MRI qua seed ↓ | ρ trọng số MRI ↑ | ρ điểm nguy cơ ↑ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 180 | 0,76144 | 0,045512 | 7,94 điểm % | 0,185 | 0,918 |
+| **8** | **408** | **0,76870** | **0,045583** | **8,27 điểm %** | **0,144** | **0,930** |
+| 16 | 1.056 | 0,77106 | 0,046063 | 8,60 điểm % | 0,362 | 0,951 |
+
+SD đo dao động trọng số của cùng người qua các seed. ρ là tương quan hạng Spearman giữa các cặp seed. Bảng dựa trên 102 người khác nhau trong validation. Để chạy lại toàn bộ so sánh, dùng lệnh sau từ thư mục gốc.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_embedding_sensitivity --seeds 5
+```
+
+## Bước 11. Chốt cấu hình Attention
+
+**Chọn Residual Attention DeepSurv với D = 8 cho mỗi nhánh.** Nhóm cân nhắc khả năng xếp hạng nguy cơ, sai số xác suất sống còn và số tham số sau khi xem kết quả validation.
+
+- So với D = 4, C-index trung bình tăng 0,00725. IBS tăng 0,000071 so với mức thấp nhất.
+- D = 16 có C-index trung bình cao nhất, hơn D = 8 khoảng 0,00237. Khi so cùng fold, D = 8 có C-index cao hơn ở 3/5 fold và IBS thấp hơn ở 4/5 fold. D = 8 cũng dùng ít hơn 648 tham số.
+- Tương quan hạng trọng số MRI của D = 8 còn thấp (ρ = 0,144). Cần thận trọng khi diễn giải trọng số của từng người. Những so sánh này chưa chứng minh ưu thế trước Early Fusion hoặc khả năng tổng quát hóa.
+
+[Cấu hình đã chốt](../configs/attention_final.json) dùng 9 đặc trưng lâm sàng sau xử lý và 5 thành phần PCA từ embedding MRI 512 chiều. Hai encoder tạo hai vector 8 chiều. Residual Attention ghép thành vector 16 chiều, đi qua lớp ẩn 8 nút với tanh và dropout 0,1 để dự báo log-risk. Hệ số KL bằng 0,1 và xác suất che một nguồn trong huấn luyện bằng 20%.
+
+Huấn luyện bằng Adam trên toàn bộ tập train trong mỗi bước cập nhật, với learning rate và weight decay đều bằng 0,001. Dừng sau 25 epoch không cải thiện Cox loss trên validation, tối đa 500 epoch. Mỗi lượt khôi phục trọng số tốt nhất của chính lượt đó. Cấu hình giữ cả 5 seed (0–4) và 5 fold (1–5), không chọn seed hay checkpoint theo điểm số.
+
+Chạy lại 25 lượt từ cấu hình đã chốt bằng lệnh sau. Chương trình chỉ chấm validation và in các chỉ số tổng hợp.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_final_attention
+```
+
+Nếu có sẵn thư mục bước 10, có thể dùng lệnh dưới đây để kiểm tra cả mã băm của dữ liệu, cấu hình và các chỉ số theo từng cặp fold, seed. Thay đường dẫn bằng thư mục kết quả tương ứng nếu chạy lại bước 10. Lần kiểm tra trên CPU khớp 25/25 lượt trong giới hạn làm tròn CSV.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.modeling.run_final_attention --verify-step10 results/attention_sensitivity/step10_d4_d8_d16
+```
 
 ## Cấu trúc
 | File | Vai trò |

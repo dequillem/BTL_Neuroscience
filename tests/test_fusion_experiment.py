@@ -22,6 +22,7 @@ from deepsurv_mlp.fusion.inputs import CLINICAL, MRI
 from scripts.modeling import run_attention_ablation as ablation
 from scripts.modeling import run_attention_analysis as analysis
 from scripts.modeling import run_embedding_sensitivity as sensitivity
+from scripts.modeling import run_final_attention as final
 from scripts.modeling import run_fusion_experiment as exp
 from scripts.modeling import run_regularized_attention as regularized
 
@@ -77,6 +78,43 @@ class FusionExperimentTest(unittest.TestCase):
         split.to_csv(root / "manifest.csv", index=False)
         return ["--cohort", str(root / "cohort.csv"), "--manifest", str(root / "manifest.csv"),
                 "--out", str(root), "--folds", "1", "--seeds", "2", "--max-epochs", "2"]
+
+    def test_final_attention_matches_selected_step10_settings(self):
+        config = final.load_config()
+        self.assertEqual(config["folds"], [1, 2, 3, 4, 5])
+        self.assertEqual(config["seeds"], [0, 1, 2, 3, 4])
+        self.assertEqual(config["n_components"], 5)
+        expected = dict(exp.TRAINING, fusion="residual", embedding_dim=8, hidden=[8],
+                        device="cpu", max_epochs=500, patience=25, grad_clip=5.0,
+                        batch_norm=False, attention_lambda=0.1, modality_dropout=0.2)
+        self.assertEqual(config["model"], expected)
+
+    def test_final_attention_replays_validation_without_test(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            root = Path(tmp)
+            self._inputs(root, broken_test=True)
+            config = final.load_config()
+            config.update(folds=[1], seeds=[0, 1])
+            config["model"]["max_epochs"] = 2
+            runs = final.run_validation(config, cohort=root / "cohort.csv",
+                                        manifest=root / "manifest.csv")
+            self.assertEqual(runs.seed.tolist(), [0, 1])
+            self.assertEqual(runs.n_eval.tolist(), [4, 4])
+            self.assertTrue(runs.evaluation.eq("validation").all())
+            self.assertTrue(runs.best_epoch.between(1, 2).all())
+            self.assertTrue(np.isfinite(runs[exp.SCORES]).all().all())
+            self.assertNotIn("RID", runs)
+            runs.iloc[::-1].to_csv(root / "runs.csv", index=False, float_format="%.10g")
+            reference = pd.read_csv(root / "runs.csv")
+            final.verify_runs(runs, reference)
+            with self.assertRaises(AssertionError):
+                final.verify_runs(runs, reference.iloc[:1])
+            with self.assertRaises(ValueError):
+                final.verify_runs(runs, pd.concat([reference, reference]))
+            reference["c_index"] = reference["c_index"].astype(float)
+            reference.loc[0, "c_index"] -= 0.01
+            with self.assertRaises(AssertionError):
+                final.verify_runs(runs, reference)
 
     def test_paired_ablation_matches_fold_and_seed_not_row_order(self):
         rows = []
