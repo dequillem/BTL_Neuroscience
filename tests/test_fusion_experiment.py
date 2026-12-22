@@ -21,6 +21,7 @@ except ModuleNotFoundError as exc:
 from deepsurv_mlp.fusion.inputs import CLINICAL, MRI
 from scripts.modeling import run_attention_ablation as ablation
 from scripts.modeling import run_attention_analysis as analysis
+from scripts.modeling import run_embedding_sensitivity as sensitivity
 from scripts.modeling import run_fusion_experiment as exp
 from scripts.modeling import run_regularized_attention as regularized
 
@@ -210,6 +211,51 @@ class FusionExperimentTest(unittest.TestCase):
             args.evaluate = "test"
             with self.assertRaisesRegex(ValueError, "validation only"):
                 regularized.run_experiment(args)
+
+    def test_embedding_sensitivity_uses_the_same_folds_and_seeds(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
+            args = sensitivity.parse_args(self._inputs(Path(tmp), broken_test=True))
+            out = sensitivity.run_sensitivity(args)
+            cfg = json.loads((out / "config.json").read_text())
+            self.assertEqual(cfg["evaluation"], "validation")
+            self.assertEqual(cfg["training"]["attention_lambda"], .1)
+            self.assertEqual(cfg["training"]["modality_dropout"], .2)
+            self.assertEqual(cfg["embedding_dims"], [4, 8, 16])
+            self.assertEqual(cfg["n_fits"], 6)
+            runs = pd.read_csv(out / "metrics_per_run.csv")
+            self.assertEqual(set(runs.width), {4, 8, 16})
+            self.assertTrue((runs.evaluation == "validation").all())
+            self.assertEqual(len(pd.read_csv(out / "seed_pairs.csv")), 3)
+            delta = pd.read_csv(out / "paired_per_run.csv")
+            self.assertTrue((delta.loc[delta.width == 8, "delta_c_index"] == 0).all())
+            for f in out.iterdir():
+                self.assertNotIn(b"private-", f.read_bytes())
+            with self.assertRaises(FileExistsError):
+                sensitivity.run_sensitivity(args)
+            args.evaluate = "test"
+            with self.assertRaisesRegex(ValueError, "validation"):
+                sensitivity.run_sensitivity(args)
+
+    def test_width_deltas_follow_the_keys_and_reject_incomplete_pairs(self):
+        rows, stability = [], []
+        for fold in (1, 2):
+            for width in (4, 8, 16):
+                stability.append(dict(fold=fold, width=width, mean_person_sd=.01 * width,
+                                      rho_weight=.03 * width + .02 * fold))
+                for seed in (0, 1):
+                    x = .2 * fold + .05 * seed + .01 * width
+                    rows.append(dict(fold=fold, width=width, seed=seed, **dict.fromkeys(exp.SCORES, x)))
+        frame = pd.DataFrame(rows).sample(frac=1, random_state=4)
+        stats = pd.DataFrame(stability).sample(frac=1, random_state=5)
+        paired, folds, summary = sensitivity.summarize(frame, stats)
+        np.testing.assert_allclose(paired.delta_c_index, (paired.width - 8) * .01, atol=1e-10)
+        np.testing.assert_allclose(folds.delta_rho_weight, (folds.width - 8) * .03, atol=1e-10)
+        self.assertEqual(summary.set_index("width").loc[16, "c_higher_folds"], 2)
+        for bad in (frame.iloc[1:], pd.concat([frame, frame.iloc[:1]])):
+            with self.assertRaises(ValueError):
+                sensitivity.summarize(bad, stats)
+        with self.assertRaises(ValueError):
+            sensitivity.summarize(frame, stats.iloc[1:])
 
     def test_validation_artifacts_are_aggregate_only_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
